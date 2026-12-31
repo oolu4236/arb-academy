@@ -556,6 +556,51 @@ var LEVEL_INSIGHTS = {
   7:"Trophic lift: ordinary scanning creates conditions for extraordinary capture. The patient hunter eats best.",
 };
 
+var LEVEL_BRIEFINGS = {
+  2:[
+    'You now know what a spread is and how fees eat into it.',
+    'Next up: you\'ll see 3 spreads per scan. Some look incredible \u2014 15%, 30%, even 40%.',
+    'But the biggest spreads are mirages. They exist because tokens can\'t move between exchanges.',
+    'Your job: ignore the big fake numbers. Trade the small real ones.',
+    'Tap a spread card to select it, then hit Buy \u2192 Sell.',
+  ],
+  3:[
+    'You can now tell mirages from real spreads. Big + BLOCKED = ignore.',
+    'Next up: a new button appears \u2014 Stock Up. It lets you buy tokens to hold.',
+    'The idea: buy tokens on the sell exchange now, sell them instantly next turn.',
+    'But token prices drift each turn: -4% to +2% \u2014 skewed negative.',
+    'Direct arb (Buy \u2192 Sell) is usually safer. Stock up only on big spreads you plan to sell quickly.',
+  ],
+  4:[
+    'You\'ve felt the stock-up trap \u2014 holding inventory drifts against you.',
+    'Next up: some spreads show "OPENING SOON" with a countdown.',
+    'These are blocked routes that WILL open after a few turns \u2014 with 12-25% spreads.',
+    'The key: keep capital on the buy exchange shown in the hint. Don\'t spend it all on small trades.',
+    'Trade small spreads while you wait, but save reserves for the big opening.',
+  ],
+  5:[
+    'You learned that patience pays \u2014 waiting for big openings beats chasing small trades.',
+    'Next up: you start with leftover tokens already on exchanges.',
+    'These look like mistakes \u2014 but the scanner will show sell opportunities for them.',
+    'Hit "Sell" in the Inventory panel to cash out instantly. No buying needed.',
+    'But inventory drifts. Sell when you\'re up \u2014 don\'t wait for a bigger number that may never come.',
+  ],
+  6:[
+    'You turned old mistakes into positioned advantages.',
+    'Next up: everything combines. 4 exchanges, all strategies available.',
+    'Read the board: classify each spread as mirage / opening soon / tradeable.',
+    'Watch your exchange balances \u2014 red means you can\'t trade from there.',
+    'Don\'t spend all capital on small trades. Keep reserves for delayed unblocks.',
+  ],
+  7:[
+    'You managed a full portfolio across multiple exchanges and strategies.',
+    'Final level: 40 turns. Around turn 30-35, a massive 46% ZRO spread appears.',
+    'If you have capital on KuCoin when it opens \u2014 one trade nets ~$20.',
+    'If you chased every small trade and depleted capital \u2014 you watch it expire.',
+    'The lesson: ordinary scanning creates conditions for extraordinary capture.',
+  ],
+};
+
 var MAX_LEVEL = 7;
 
 // ─── App State ──────────────────────────────────────────────────────────────
@@ -568,6 +613,7 @@ var lessonToast = null;
 var lessonTimer = null;
 var seenLessonsUI = [];
 var highestUnlocked = 1;
+var showWelcome = true;
 
 function loadProgress(){
   try{
@@ -576,6 +622,7 @@ function loadProgress(){
     var u=localStorage.getItem('arb_academy_unlocked');
     if(u)highestUnlocked=Math.min(parseInt(u,10)||1,MAX_LEVEL);
     if(highestUnlocked<currentLevel)highestUnlocked=currentLevel;
+    if(localStorage.getItem('arb_game_welcomed'))showWelcome=false;
   }catch(e){}
 }
 
@@ -718,14 +765,65 @@ function goToIntro(){
   render();
 }
 
+function dismissWelcome(){
+  showWelcome=false;
+  try{localStorage.setItem('arb_game_welcomed','1')}catch(e){}
+  render();
+}
+
 // ─── Render ─────────────────────────────────────────────────────────────────
 
 function render(){
   var app=document.getElementById('app');
+  if(showWelcome){renderWelcome(app);return}
   if(!game){renderIntro(app);return}
   if(game.phase==='won'||game.phase==='gameover'){renderTerminal(app);return}
   renderGameplay(app);
   renderToast();
+}
+
+function renderWelcome(app){
+  var html='<div class="game-wrap"><div class="screen-center" style="padding:48px 16px">';
+  html+='<div style="font-size:28px;font-weight:700;color:#F4F4F5;margin-bottom:4px;text-align:center">Arb Academy</div>';
+  html+='<div style="font-size:13px;color:#71717A;margin-bottom:32px;text-align:center">Learn crypto arbitrage by doing \u2014 not by reading.</div>';
+
+  html+='<div style="width:100%;max-width:360px;display:flex;flex-direction:column;gap:16px;margin-bottom:32px">';
+
+  // What is Arbitrage?
+  html+='<div class="how-to"><div class="how-to-title">What is Arbitrage?</div>';
+  html+='<div style="font-size:13px;color:#A1A1AA;line-height:1.5">The same token can have different prices on different exchanges. Buy where it\'s cheap, sell where it\'s expensive \u2014 the difference is your profit. Sounds simple. It\'s not.</div>';
+  html+='</div>';
+
+  // What You'll Learn
+  html+='<div class="how-to"><div class="how-to-title">What You\'ll Learn</div>';
+  var lessons=[
+    ['L1','See the spread \u2014 how fees eat into profit'],
+    ['L2','Chain mirages \u2014 why 40% spreads are untradeable'],
+    ['L3','The stock-up trap \u2014 holding inventory is risk'],
+    ['L4','Patience pays \u2014 positioning capital for big openings'],
+    ['L5','Prepositioned discovery \u2014 turning mistakes into profit'],
+    ['L6','The ecology \u2014 managing multiple strategies at once'],
+    ['L7','Trophic lift \u2014 ordinary scanning, extraordinary capture'],
+  ];
+  for(var i=0;i<lessons.length;i++){
+    html+='<div style="display:flex;gap:8px;font-size:12px;line-height:1.5;margin-bottom:'+(i<lessons.length-1?'8':'0')+'px"><span style="color:var(--emerald);flex-shrink:0">'+lessons[i][0]+'</span><span style="color:#A1A1AA">'+esc(lessons[i][1])+'</span></div>';
+  }
+  html+='</div>';
+
+  // How it Works
+  html+='<div class="how-to"><div class="how-to-title">How it Works</div>';
+  html+='<div style="font-size:12px;color:#A1A1AA;line-height:1.6">';
+  html+='<div style="margin-bottom:6px">You start with virtual capital spread across exchanges.</div>';
+  html+='<div style="margin-bottom:6px">Each turn, the scanner shows price gaps. You choose: trade, wait, or position.</div>';
+  html+='<div style="margin-bottom:6px">Fees, slippage, and blocked routes are real. The game doesn\'t protect you from bad decisions.</div>';
+  html+='<div style="color:#D4D4D8;font-weight:500;padding-top:4px">It should feel like playing with real money.</div>';
+  html+='</div></div>';
+
+  html+='</div>';
+
+  html+='<button class="btn-start" onclick="dismissWelcome()">Begin</button>';
+  html+='</div></div>';
+  app.innerHTML=html;
 }
 
 function renderIntro(app){
@@ -797,7 +895,16 @@ function renderTerminal(app){
 
   if(hasNext){
     var ni=LEVEL_INTROS[game.level+1];
-    html+='<div class="next-preview"><div class="next-tag mono">Up Next \u2014 Level '+(game.level+1)+'</div><div class="next-title">'+esc(ni.title)+'</div><div class="next-desc">'+esc(ni.details)+'</div></div>';
+    var briefing=LEVEL_BRIEFINGS[game.level+1];
+    html+='<div class="next-preview"><div class="next-tag mono">Up Next \u2014 Level '+(game.level+1)+'</div><div class="next-title">'+esc(ni.title)+'</div><div class="next-desc">'+esc(ni.details)+'</div>';
+    if(briefing){
+      html+='<div style="border-top:1px solid var(--border);margin-top:12px;padding-top:12px">';
+      for(var b=0;b<briefing.length;b++){
+        html+='<div class="how-to-item"><span class="how-to-bullet">&#9654;</span><span class="how-to-text">'+esc(briefing[b])+'</span></div>';
+      }
+      html+='</div>';
+    }
+    html+='</div>';
   }
 
   html+='<div class="terminal-btns">';
