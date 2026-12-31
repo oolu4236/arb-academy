@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arb Academy — Learn Crypto Arbitrage</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0C0D10;--bg2:#111318;--bg3:#16181E;
+  --border:#262A33;--border2:#1E2028;
+  --text:#ECEDEF;--text2:#9CA0AB;--text3:#6B7080;--text4:#4A4E5A;
+  --emerald:#34D399;--emerald-dim:#065F46;--emerald-bg:rgba(5,46,22,0.3);
+  --red:#F87171;--red-dim:#7F1D1D;--red-bg:rgba(69,10,10,0.3);
+  --amber:#FBBF24;--amber-dim:#78350F;--amber-bg:rgba(69,26,3,0.2);
+}
+html{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;display:flex;justify-content:center;padding:16px}
+.mono{font-family:'SF Mono',SFMono-Regular,ui-monospace,Menlo,Consolas,monospace}
+.container{width:100%;max-width:520px}
+
+/* Status Bar */
+.status-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;border-bottom:1px solid var(--border2);background:rgba(24,24,27,0.5);font-size:11px}
+.status-bar .mono{letter-spacing:0.03em}
+.status-left,.status-right{display:flex;align-items:center;gap:16px}
+
+/* Game wrapper */
+.game-wrap{min-height:80vh;display:flex;flex-direction:column;background:rgba(9,9,11,0.5);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.game-body{flex:1;padding:16px;display:flex;flex-direction:column;gap:16px}
+
+/* Exchanges row */
+.exchanges{display:flex;gap:12px}
+.exchanges.compact{gap:6px}
+.ex-panel{flex:1;border:1px solid var(--border);border-radius:8px;padding:12px}
+.ex-panel.compact{padding:8px}
+.ex-panel.buy{border-color:rgba(5,46,22,0.5);background:rgba(5,46,22,0.15)}
+.ex-panel.sell{border-color:rgba(69,10,10,0.5);background:rgba(69,10,10,0.15)}
+.ex-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.ex-panel.compact .ex-header{margin-bottom:4px}
+.ex-name{font-size:13px;font-weight:600;color:#D4D4D8}
+.ex-role{font-size:9px;text-transform:uppercase;letter-spacing:0.08em}
+.ex-role.buy{color:var(--emerald)}.ex-role.sell{color:var(--red)}
+.ex-price{font-size:22px;font-weight:700;color:#F4F4F5}
+.ex-panel.compact .ex-price{font-size:18px}
+.ex-balance{font-size:11px;color:var(--text3);margin-top:6px}
+.ex-balance .val{color:#D4D4D8}
+.ex-balance .low{color:var(--red)}.ex-balance .warn{color:var(--amber)}
+.ex-fee{font-size:10px;color:var(--text4)}
+
+/* Spread cards */
+.scanner-label{font-size:11px;color:var(--text4);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px}
+.spread-cards{display:flex;flex-direction:column;gap:8px}
+.spread-card{width:100%;border:1px solid var(--border);border-radius:8px;padding:12px;background:rgba(24,24,27,0.3);cursor:pointer;text-align:left;color:inherit;font:inherit;transition:border-color 0.15s}
+.spread-card:hover{border-color:#52525B}
+.spread-card.selected{border-color:rgba(180,83,9,0.6);background:rgba(69,26,3,0.2);box-shadow:0 0 0 1px rgba(180,83,9,0.3)}
+.spread-card.delayed{border-color:rgba(120,53,15,0.4);background:rgba(69,26,3,0.1)}
+.spread-card.delayed:hover{border-color:rgba(120,53,15,0.5)}
+.spread-card.delayed.selected{border-color:rgba(180,83,9,0.6);background:rgba(69,26,3,0.2);box-shadow:0 0 0 1px rgba(217,119,6,0.3)}
+.sc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.sc-token{font-size:13px;font-weight:600;color:#D4D4D8;display:flex;align-items:center;gap:8px}
+.badge{font-size:9px;padding:2px 6px;border-radius:4px;text-transform:uppercase;letter-spacing:0.06em}
+.badge.blocked{background:#27272A;color:#71717A}
+.badge.opening{background:rgba(120,53,15,0.4);color:var(--amber)}
+.badge.tradeable{background:rgba(5,46,22,0.4);color:var(--emerald)}
+.sc-pct{font-size:17px;font-weight:700}
+.sc-pct.mirage{color:#71717A}.sc-pct.delayed{color:var(--amber)}.sc-pct.high{color:var(--emerald)}.sc-pct.mid{color:var(--amber)}
+.sc-bottom{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--text3)}
+.net-good{color:var(--emerald)}.net-ok{color:var(--amber)}.net-bad{color:var(--red)}
+.sc-delayed-info{display:flex;align-items:center;justify-content:space-between;margin-top:6px;font-size:10px}
+.sc-delayed-info .timer{color:#D97706}.sc-delayed-info .hint{color:rgba(217,119,6,0.6)}
+
+/* Single spread display */
+.spread-single{text-align:center;padding:12px 0}
+.spread-single .token{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px}
+.spread-single .pct-row{display:flex;align-items:center;justify-content:center;gap:8px}
+.spread-single .pct{font-size:18px;font-weight:700;color:var(--amber)}
+.spread-single .pct-label{font-size:11px;color:var(--text4)}
+.spread-single .net-row{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px}
+.spread-single .net{font-size:14px;font-weight:600}
+.spread-single .details{font-size:11px;color:var(--text4);margin-top:4px}
+
+/* Holdings */
+.holdings{border:1px solid var(--border);border-radius:8px;padding:12px;background:rgba(24,24,27,0.3)}
+.holdings-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.holdings-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em}
+.holding-row{display:flex;align-items:center;justify-content:space-between;font-size:11px;padding:2px 0}
+.holding-info{color:#D4D4D8}
+.holding-ex{color:var(--text4);margin-left:4px}
+.holding-right{display:flex;align-items:center;gap:8px}
+.sell-btn{padding:2px 8px;border-radius:4px;background:rgba(127,29,29,0.3);color:var(--red);border:none;cursor:pointer;font-size:10px;text-transform:uppercase;font:inherit}
+.sell-btn:hover{background:rgba(127,29,29,0.5)}
+
+/* Trade controls */
+.controls{border:1px solid var(--border);border-radius:8px;padding:16px;background:rgba(24,24,27,0.3)}
+.controls-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:12px}
+.size-row{display:flex;gap:8px;margin-bottom:12px}
+.size-btn{flex:1;padding:6px 0;border-radius:6px;font-size:12px;font-weight:600;border:none;cursor:pointer;font-family:inherit;transition:background 0.15s,color 0.15s}
+.size-btn.off{background:rgba(39,39,42,0.5);color:#71717A}
+.size-btn.off:hover{background:#27272A;color:#D4D4D8}
+.size-btn.on{background:#3F3F46;color:#F4F4F5}
+.action-row{display:flex;gap:8px}
+.btn-trade{flex:1;padding:10px 0;border-radius:8px;background:#059669;color:#fff;font-weight:600;font-size:13px;border:none;cursor:pointer;font-family:inherit;transition:background 0.15s}
+.btn-trade:hover{background:#10B981}
+.btn-trade:active{transform:scale(0.98)}
+.btn-stock{flex:1;padding:10px 0;border-radius:8px;background:#B45309;color:#fff;font-weight:600;font-size:13px;border:none;cursor:pointer;font-family:inherit;transition:background 0.15s}
+.btn-stock:hover{background:#D97706}
+.btn-stock:active{transform:scale(0.98)}
+.btn-skip{padding:10px 16px;border-radius:8px;background:#27272A;color:#A1A1AA;font-size:13px;border:none;cursor:pointer;font-family:inherit;transition:background 0.15s}
+.btn-skip:hover{background:#3F3F46}
+
+/* Result panel */
+.result{border-radius:8px;padding:20px;text-align:center}
+.result.profit{border:1px solid rgba(5,46,22,0.5);background:rgba(5,46,22,0.3)}
+.result.loss{border:1px solid rgba(69,10,10,0.5);background:rgba(69,10,10,0.3)}
+.result-amount{font-size:28px;font-weight:700;margin-bottom:8px}
+.result-msg{font-size:13px;color:#A1A1AA;margin-bottom:16px}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;font-size:11px;text-align:left;max-width:280px;margin:0 auto 16px}
+.result-grid .label{color:#71717A}.result-grid .val{text-align:right;color:#D4D4D8}
+.result-grid .sep{grid-column:1/-1;border-top:1px solid var(--border2);margin:4px 0}
+.btn-next{padding:8px 24px;border-radius:8px;background:#27272A;color:#D4D4D8;font-size:13px;font-weight:500;border:none;cursor:pointer;font-family:inherit;transition:background 0.15s}
+.btn-next:hover{background:#3F3F46}
+
+/* Message */
+.game-msg{text-align:center;font-size:13px;padding:8px 0}
+
+/* Trade log */
+.trade-log{border-top:1px solid rgba(39,39,42,0.5);padding-top:12px}
+.trade-log-label{font-size:11px;color:var(--text4);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px}
+.log-scroll{max-height:128px;overflow-y:auto}
+.log-row{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--text3);padding:2px 0}
+
+/* Lesson toast */
+.toast{position:fixed;bottom:16px;left:16px;right:16px;max-width:360px;margin:0 auto;z-index:50;border:1px solid rgba(120,53,15,0.5);background:rgba(69,26,3,0.9);backdrop-filter:blur(8px);border-radius:8px;padding:16px;box-shadow:0 25px 50px -12px rgba(0,0,0,0.5);animation:slideUp 0.3s ease-out}
+.toast-header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.toast-title{font-size:11px;color:var(--amber);font-weight:600;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px}
+.toast-body{font-size:13px;color:rgba(254,243,199,0.8);line-height:1.5}
+.toast-close{background:none;border:none;color:rgba(217,119,6,0.5);font-size:18px;cursor:pointer;padding:0;line-height:1;flex-shrink:0}
+.toast-close:hover{color:var(--amber)}
+@keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.fade-in{animation:fadeIn 0.3s ease-out}
+
+/* Intro / Terminal screens */
+.screen-center{display:flex;flex-direction:column;align-items:center;padding:40px 16px;animation:fadeIn 0.3s ease-out}
+.level-selector{display:flex;gap:4px;margin-bottom:24px}
+.lvl-btn{width:32px;height:32px;border-radius:50%;font-size:12px;font-weight:700;border:none;cursor:pointer;font-family:inherit;transition:background 0.15s,color 0.15s}
+.lvl-btn.off{background:#27272A;color:#71717A}.lvl-btn.off:hover{background:#3F3F46;color:#D4D4D8}
+.lvl-btn.on{background:#D97706;color:#fff}
+.lvl-btn.locked{background:#1a1a1f;color:#3F3F46;cursor:default}
+.intro-tag{font-size:11px;color:#D97706;text-transform:uppercase;letter-spacing:0.2em;margin-bottom:8px}
+.intro-title{font-size:22px;font-weight:700;color:#F4F4F5;margin-bottom:8px;text-align:center}
+.intro-desc{font-size:13px;color:#71717A;max-width:360px;line-height:1.5;margin-bottom:20px;text-align:center}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;width:100%;max-width:360px}
+.stat-cell{text-align:center}
+.stat-val{font-size:14px;font-weight:700;color:#E4E4E7}
+.stat-val.target{color:var(--emerald)}
+.stat-label{font-size:10px;color:var(--text4);text-transform:uppercase}
+.how-to{width:100%;max-width:360px;border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:24px;background:rgba(24,24,27,0.3)}
+.how-to-title{font-size:11px;color:#D97706;text-transform:uppercase;letter-spacing:0.08em;font-weight:600;margin-bottom:12px}
+.how-to-item{display:flex;gap:8px;font-size:12px;line-height:1.5;margin-bottom:8px}
+.how-to-item:last-child{margin-bottom:0}
+.how-to-bullet{color:#D97706;flex-shrink:0;margin-top:1px}
+.how-to-text{color:#A1A1AA}
+.btn-start{padding:12px 32px;border-radius:8px;background:#059669;color:#fff;font-weight:600;font-size:14px;border:none;cursor:pointer;font-family:inherit;transition:background 0.15s}
+.btn-start:hover{background:#10B981}
+.btn-start:active{transform:scale(0.98)}
+
+/* Terminal (win/lose) */
+.terminal-title{font-size:32px;font-weight:700;margin-bottom:8px}
+.terminal-sub{color:#71717A;margin-bottom:24px;font-size:13px;max-width:360px;text-align:center}
+.terminal-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px 32px;font-size:13px;margin-bottom:32px}
+.terminal-stats .label{color:#71717A}.terminal-stats .val{text-align:right;color:#D4D4D8}
+.insight{font-size:13px;color:#71717A;margin-bottom:24px;max-width:320px;line-height:1.5;text-align:center}
+.insight b{color:var(--amber);font-weight:600}
+.next-preview{border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:16px;max-width:320px;width:100%}
+.next-tag{font-size:11px;color:#D97706;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px}
+.next-title{font-size:14px;font-weight:600;color:#E4E4E7;margin-bottom:4px}
+.next-desc{font-size:12px;color:#71717A;line-height:1.4}
+.terminal-btns{display:flex;gap:12px}
+.btn-primary{padding:10px 24px;border-radius:8px;background:#059669;color:#fff;font-weight:600;font-size:13px;border:none;cursor:pointer;font-family:inherit;transition:background 0.15s}
+.btn-primary:hover{background:#10B981}
+.btn-secondary{padding:10px 24px;border-radius:8px;background:#27272A;color:#A1A1AA;font-weight:600;font-size:13px;border:none;cursor:pointer;font-family:inherit;transition:background 0.15s}
+.btn-secondary:hover{background:#3F3F46;color:#D4D4D8}
+
+/* Blocked result */
+.result.blocked{border:1px solid rgba(69,10,10,0.5);background:rgba(69,10,10,0.3)}
+.blocked-box{border:1px solid rgba(127,29,29,0.3);border-radius:6px;background:rgba(69,10,10,0.5);padding:12px;max-width:280px;margin:0 auto 16px;font-size:11px;color:rgba(248,113,113,0.8);line-height:1.5}
+.blocked-box b{color:var(--red)}
+
+@media(max-width:400px){
+  .exchanges{gap:4px}
+  .ex-panel{padding:6px}
+  .ex-price{font-size:16px}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="container" id="app"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════════════
+// ARB ACADEMY — Standalone Game Engine + UI
+// ═══════════════════════════════════════════════════════════════════════════════
+
+// ─── Constants ──────────────────────────────────────────────────────────────
+
+const TOKENS = ['AERO','PHELIX','INIT','PYTH','ZRO','ARB','OP','STRK'];
+const EXCHANGE_TEMPLATES = [
+  {id:'kucoin',name:'KuCoin',feeRate:0.001,withdrawFee:0.50},
+  {id:'htx',name:'HTX',feeRate:0.002,withdrawFee:0.80},
+  {id:'bitget',name:'Bitget',feeRate:0.001,withdrawFee:0.60},
+  {id:'gateio',name:'Gate.io',feeRate:0.002,withdrawFee:1.00},
+  {id:'okx',name:'OKX',feeRate:0.001,withdrawFee:0.40},
+  {id:'mexc',name:'MEXC',feeRate:0.0015,withdrawFee:0.30},
+];
+const CHAIN_NETWORKS = ['ERC20','BEP20','TRC20','ARB','BASE','SOL','MATIC'];
+const MIRAGE_REASONS = [
+  'Withdrawal suspended on {network}',
+  'Deposit suspended — {network} maintenance',
+  '{network} chain congestion — transfers disabled',
+  'Network upgrade in progress — {network} deposits paused',
+];
+
+function rand(a,b){return Math.random()*(b-a)+a}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+function clamp(v,lo,hi){return Math.max(lo,Math.min(hi,v))}
+
+// ─── Level Configs ──────────────────────────────────────────────────────────
+
+const LEVEL_CONFIGS = {
+  1:{exchanges:2,startingCapital:200,capitalPerExchange:100,spreadRange:[1.5,8],turnLimit:20,targetProfit:5,spreadCount:1,slippageRange:[0,0.3],mirageChance:0,mirageSpreadRange:[0,0],canStockUp:false,tokenDriftRange:[0,0],delayedUnblockChance:0,delayedUnblockTurns:[0,0],delayedUnblockSpreadRange:[0,0]},
+  2:{exchanges:3,startingCapital:300,capitalPerExchange:100,spreadRange:[1.5,6],turnLimit:25,targetProfit:8,spreadCount:3,slippageRange:[0,0.4],mirageChance:0.5,mirageSpreadRange:[15,45],canStockUp:false,tokenDriftRange:[0,0],delayedUnblockChance:0,delayedUnblockTurns:[0,0],delayedUnblockSpreadRange:[0,0]},
+  3:{exchanges:2,startingCapital:200,capitalPerExchange:100,spreadRange:[3,10],turnLimit:20,targetProfit:6,spreadCount:1,slippageRange:[0,0.3],mirageChance:0,mirageSpreadRange:[0,0],canStockUp:true,tokenDriftRange:[-4,2],delayedUnblockChance:0,delayedUnblockTurns:[0,0],delayedUnblockSpreadRange:[0,0]},
+  4:{exchanges:3,startingCapital:300,capitalPerExchange:100,spreadRange:[1.5,5],turnLimit:25,targetProfit:12,spreadCount:3,slippageRange:[0,0.3],mirageChance:0.3,mirageSpreadRange:[15,30],canStockUp:false,tokenDriftRange:[0,0],delayedUnblockChance:0.4,delayedUnblockTurns:[4,8],delayedUnblockSpreadRange:[12,25]},
+  5:{exchanges:3,startingCapital:300,capitalPerExchange:100,spreadRange:[2,8],turnLimit:25,targetProfit:10,spreadCount:3,slippageRange:[0,0.3],mirageChance:0.2,mirageSpreadRange:[15,30],canStockUp:true,tokenDriftRange:[-3,3],delayedUnblockChance:0,delayedUnblockTurns:[0,0],delayedUnblockSpreadRange:[0,0],startingHoldings:[{token:'AERO',amount:50,avgCost:1.20,exchange:'kucoin'},{token:'PYTH',amount:30,avgCost:0.85,exchange:'htx'}]},
+  6:{exchanges:4,startingCapital:400,capitalPerExchange:100,spreadRange:[1.5,7],turnLimit:30,targetProfit:18,spreadCount:4,slippageRange:[0,0.5],mirageChance:0.3,mirageSpreadRange:[15,40],canStockUp:true,tokenDriftRange:[-3,2],delayedUnblockChance:0.25,delayedUnblockTurns:[3,7],delayedUnblockSpreadRange:[10,20]},
+  7:{exchanges:4,startingCapital:400,capitalPerExchange:100,spreadRange:[1,5],turnLimit:40,targetProfit:25,spreadCount:4,slippageRange:[0,0.5],mirageChance:0.35,mirageSpreadRange:[12,35],canStockUp:true,tokenDriftRange:[-3,2],delayedUnblockChance:0.2,delayedUnblockTurns:[5,10],delayedUnblockSpreadRange:[8,18],bossSpread:{triggerTurnRange:[30,35],spreadPct:46,token:'ZRO'}},
+};
+
+function getConfig(level){return LEVEL_CONFIGS[level]||LEVEL_CONFIGS[1]}
+
+// ─── Engine ─────────────────────────────────────────────────────────────────
+
+function calcPortfolio(exchanges,holdings){
+  var cash=0;for(var i=0;i<exchanges.length;i++)cash+=exchanges[i].balance;
+  var tv=0;for(var i=0;i<holdings.length;i++)tv+=holdings[i].amount*holdings[i].currentPrice;
+  return parseFloat((cash+tv).toFixed(2));
+}
+
+function applyDrift(holdings,config){
+  if(!holdings.length||(config.tokenDriftRange[0]===0&&config.tokenDriftRange[1]===0))return{holdings:holdings,driftMessage:null};
+  var totalDrift=0;
+  var updated=[];
+  for(var i=0;i<holdings.length;i++){
+    var h=holdings[i];
+    var dPct=rand(config.tokenDriftRange[0],config.tokenDriftRange[1]);
+    var np=parseFloat((h.currentPrice*(1+dPct/100)).toFixed(6));
+    totalDrift+=h.amount*(np-h.currentPrice);
+    var nh=Object.assign({},h,{currentPrice:np});
+    if(nh.amount*nh.currentPrice>=0.01)updated.push(nh);
+  }
+  var msg=Math.abs(totalDrift)>0.005?('Inventory '+(totalDrift>0?'gained':'lost')+' $'+Math.abs(totalDrift).toFixed(2)+' in value'):null;
+  return{holdings:updated,driftMessage:msg};
+}
+
+function checkPhase(pnl,turn,portfolio,config){
+  if(pnl>=config.targetProfit)return 'won';
+  if(turn>=config.turnLimit)return pnl>=config.targetProfit?'won':'gameover';
+  if(portfolio<2)return 'gameover';
+  return 'result';
+}
+
+function makeSpreads(state){
+  var config=getConfig(state.level);
+  var spreads=[];
+  var exCount=state.exchanges.length;
+  var isFirstScan=state.turn===0&&state.level>=2;
+  var forceMirage=isFirstScan;
+  var hadReal=false;
+
+  if(config.bossSpread){
+    var mt=config.bossSpread.triggerTurnRange;
+    if(state.turn>=mt[0]&&state.turn<=mt[1]&&!state.bossSpreadSeen){
+      var bE=state.exchanges[0],sE=state.exchanges[1];
+      var bp=parseFloat(rand(0.5,5).toFixed(4));
+      var sp=config.bossSpread.spreadPct;
+      var tf=(bE.feeRate+sE.feeRate)*100;
+      var np=parseFloat((sp-tf).toFixed(2));
+      var ms=Math.min(bE.balance,100);
+      spreads.push({token:config.bossSpread.token,buyExchange:bE.id,sellExchange:sE.id,buyPrice:bp,sellPrice:parseFloat((bp*(1+sp/100)).toFixed(6)),spreadPct:sp,netPct:np,netDollar:parseFloat(((np/100)*Math.min(ms,50)).toFixed(2)),maxSize:ms,blocked:false,blockReason:null,turnsUntilUnblock:0});
+    }
+  }
+
+  for(var k=0;k<state.spreads.length;k++){
+    if(state.spreads[k].turnsUntilUnblock>0)spreads.push(Object.assign({},state.spreads[k]));
+  }
+
+  var needed=config.spreadCount-spreads.length;
+  for(var i=0;i<needed;i++){
+    var isMirage=false,isDelayed=false;
+    if(forceMirage&&i===0){isMirage=true;forceMirage=false}
+    else if(isFirstScan&&i===needed-1&&!hadReal){isMirage=false}
+    else if(config.delayedUnblockChance>0&&Math.random()<config.delayedUnblockChance){isDelayed=true}
+    else{isMirage=Math.random()<config.mirageChance}
+
+    var spreadPct=isMirage?rand(config.mirageSpreadRange[0],config.mirageSpreadRange[1]):isDelayed?rand(config.delayedUnblockSpreadRange[0],config.delayedUnblockSpreadRange[1]):rand(config.spreadRange[0],config.spreadRange[1]);
+    if(!isMirage&&!isDelayed)hadReal=true;
+
+    var bIdx=Math.floor(Math.random()*exCount);
+    var sIdx=(bIdx+1+Math.floor(Math.random()*(exCount-1)))%exCount;
+    var bEx=state.exchanges[bIdx],sEx=state.exchanges[sIdx];
+    var basePrice=parseFloat(rand(0.1,15).toFixed(4));
+    var totalFees=(bEx.feeRate+sEx.feeRate)*100;
+    var netPct=parseFloat((spreadPct-totalFees).toFixed(2));
+    var maxSize=Math.min(bEx.balance,50);
+
+    var blockReason=null,turnsUntilUnblock=0;
+    if(isMirage){var net=pick(CHAIN_NETWORKS);blockReason=pick(MIRAGE_REASONS).replace('{network}',net)}
+    else if(isDelayed){turnsUntilUnblock=Math.floor(rand(config.delayedUnblockTurns[0],config.delayedUnblockTurns[1]));var net=pick(CHAIN_NETWORKS);blockReason=net+' withdrawal resuming in ~'+turnsUntilUnblock+' turns'}
+
+    spreads.push({token:pick(TOKENS),buyExchange:bEx.id,sellExchange:sEx.id,buyPrice:basePrice,sellPrice:parseFloat((basePrice*(1+spreadPct/100)).toFixed(6)),spreadPct:parseFloat(spreadPct.toFixed(2)),netPct:netPct,netDollar:parseFloat(((netPct/100)*Math.min(maxSize,25)).toFixed(2)),maxSize:maxSize,blocked:isMirage||isDelayed,blockReason:blockReason,turnsUntilUnblock:turnsUntilUnblock});
+  }
+
+  for(var j=0;j<state.holdings.length;j++){
+    var h=state.holdings[j];
+    var ssPct=rand(3,12);
+    var seIdx=-1;
+    for(var x=0;x<state.exchanges.length;x++){if(state.exchanges[x].id===h.exchange){seIdx=x;break}}
+    if(seIdx<0)continue;
+    if(Math.random()>0.5)continue;
+    var sellEx=state.exchanges[seIdx];
+    var otherIdx=(seIdx+1)%exCount;
+    var otherEx=state.exchanges[otherIdx];
+    var tf2=(otherEx.feeRate+sellEx.feeRate)*100;
+    var np2=parseFloat((ssPct-tf2).toFixed(2));
+    spreads.push({token:h.token,buyExchange:otherEx.id,sellExchange:sellEx.id,buyPrice:parseFloat((h.currentPrice*(1-ssPct/100/2)).toFixed(6)),sellPrice:parseFloat((h.currentPrice*(1+ssPct/100/2)).toFixed(6)),spreadPct:parseFloat(ssPct.toFixed(2)),netPct:np2,netDollar:parseFloat(((np2/100)*Math.min(h.amount*h.currentPrice,25)).toFixed(2)),maxSize:Math.min(otherEx.balance,50),blocked:false,blockReason:null,turnsUntilUnblock:0});
+  }
+
+  spreads.sort(function(a,b){if(a.blocked!==b.blocked)return a.blocked?-1:1;return b.spreadPct-a.spreadPct});
+  return spreads;
+}
+
+function createGame(level){
+  var config=getConfig(level);
+  var exchanges=[];
+  for(var i=0;i<config.exchanges;i++){
+    var t=EXCHANGE_TEMPLATES[i];
+    exchanges.push({id:t.id,name:t.name,price:0,balance:config.capitalPerExchange,tokens:0,feeRate:t.feeRate,withdrawFee:t.withdrawFee});
+  }
+  var holdings=[];
+  if(config.startingHoldings){
+    for(var j=0;j<config.startingHoldings.length;j++){
+      var sh=config.startingHoldings[j];
+      holdings.push({token:sh.token,amount:sh.amount,avgCost:sh.avgCost,exchange:sh.exchange,currentPrice:sh.avgCost});
+    }
+  }
+  var hv=0;for(var k=0;k<holdings.length;k++)hv+=holdings[k].amount*holdings[k].currentPrice;
+  var state={level:level,turn:0,exchanges:exchanges,spreads:[],holdings:holdings,portfolio:config.startingCapital+hv,startingCapital:config.startingCapital+hv,pnl:0,tradeHistory:[],phase:'ready',currentResult:null,lessonsSeen:[],message:null,bossSpreadSeen:false};
+  state.spreads=makeSpreads(state);
+  return state;
+}
+
+function executeTrade(state,spreadIndex,sizeUsd){
+  var config=getConfig(state.level);
+  var spread=state.spreads[spreadIndex];
+  if(!spread)return state;
+  var buyEx=null,sellEx=null;
+  for(var i=0;i<state.exchanges.length;i++){if(state.exchanges[i].id===spread.buyExchange)buyEx=state.exchanges[i];if(state.exchanges[i].id===spread.sellExchange)sellEx=state.exchanges[i]}
+  if(!buyEx||!sellEx)return state;
+
+  if(spread.blocked){
+    var lessons=state.lessonsSeen.slice();
+    if(lessons.indexOf('chain_mirage')<0)lessons.push('chain_mirage');
+    if(state.tradeHistory.some(function(t){return t.blocked})&&lessons.indexOf('mirage_persistent')<0)lessons.push('mirage_persistent');
+    var result={success:false,token:spread.token,buyExchange:buyEx.name,sellExchange:sellEx.name,buyPrice:spread.buyPrice,sellPrice:spread.sellPrice,size:0,grossProfit:0,buyFee:0,sellFee:0,netProfit:0,slippage:0,blocked:true,message:spread.blockReason||'Withdrawal suspended.'};
+    var newTurn=state.turn+1;
+    return Object.assign({},state,{turn:newTurn,lessonsSeen:lessons,phase:checkPhase(state.pnl,newTurn,state.portfolio,config),currentResult:result,tradeHistory:state.tradeHistory.concat([result]),message:null});
+  }
+
+  var actualSize=Math.min(sizeUsd,buyEx.balance,spread.maxSize);
+  if(actualSize<1){
+    return Object.assign({},state,{phase:'result',currentResult:{success:false,token:spread.token,buyExchange:buyEx.name,sellExchange:sellEx.name,buyPrice:spread.buyPrice,sellPrice:spread.sellPrice,size:0,grossProfit:0,buyFee:0,sellFee:0,netProfit:0,slippage:0,blocked:false,message:'Insufficient capital.'}});
+  }
+
+  var slippage=rand(config.slippageRange[0],config.slippageRange[1]);
+  var effSpread=Math.max(0,spread.spreadPct-slippage);
+  var tokensBought=actualSize/spread.buyPrice;
+  var buyFee=actualSize*buyEx.feeRate;
+  var sellRevenue=tokensBought*spread.buyPrice*(1+effSpread/100);
+  var sellFee=sellRevenue*sellEx.feeRate;
+  var grossProfit=sellRevenue-actualSize;
+  var netProfit=parseFloat((grossProfit-buyFee-sellFee).toFixed(2));
+
+  var updatedExchanges=state.exchanges.map(function(ex){
+    if(ex.id===buyEx.id)return Object.assign({},ex,{balance:parseFloat((ex.balance-actualSize-buyFee).toFixed(2))});
+    if(ex.id===sellEx.id)return Object.assign({},ex,{balance:parseFloat((ex.balance+sellRevenue-sellFee).toFixed(2))});
+    return ex;
+  });
+
+  var newPortfolio=calcPortfolio(updatedExchanges,state.holdings);
+  var newPnl=parseFloat((newPortfolio-state.startingCapital).toFixed(2));
+  var newTurn=state.turn+1;
+
+  var result={success:netProfit>0,token:spread.token,buyExchange:buyEx.name,sellExchange:sellEx.name,buyPrice:spread.buyPrice,sellPrice:parseFloat((spread.buyPrice*(1+effSpread/100)).toFixed(6)),size:parseFloat(actualSize.toFixed(2)),grossProfit:parseFloat(grossProfit.toFixed(2)),buyFee:parseFloat(buyFee.toFixed(2)),sellFee:parseFloat(sellFee.toFixed(2)),netProfit:netProfit,slippage:parseFloat(slippage.toFixed(2)),blocked:false,message:netProfit>0?'+$'+netProfit.toFixed(2)+' profit on '+spread.token:netProfit===0?'Break even. Fees ate the spread.':'\u2212$'+Math.abs(netProfit).toFixed(2)+' loss. Fees exceeded the spread.'};
+
+  var lessons=state.lessonsSeen.slice();
+  if(lessons.indexOf('first_trade')<0)lessons.push('first_trade');
+  if(netProfit<0&&lessons.indexOf('fees_eat_profit')<0)lessons.push('fees_eat_profit');
+  if(slippage>0.5&&lessons.indexOf('slippage')<0)lessons.push('slippage');
+
+  return Object.assign({},state,{turn:newTurn,exchanges:updatedExchanges,spreads:[],portfolio:parseFloat(newPortfolio.toFixed(2)),pnl:newPnl,tradeHistory:state.tradeHistory.concat([result]),phase:checkPhase(newPnl,newTurn,newPortfolio,config),currentResult:result,lessonsSeen:lessons,message:null});
+}
+
+function executeStockUp(state,spreadIndex,sizeUsd){
+  var config=getConfig(state.level);
+  var spread=state.spreads[spreadIndex];
+  if(!spread)return state;
+  var sellEx=null;
+  for(var i=0;i<state.exchanges.length;i++){if(state.exchanges[i].id===spread.sellExchange)sellEx=state.exchanges[i]}
+  if(!sellEx)return state;
+  var actualSize=Math.min(sizeUsd,sellEx.balance);
+  if(actualSize<1){
+    return Object.assign({},state,{phase:'result',currentResult:{success:false,token:spread.token,buyExchange:sellEx.name,sellExchange:sellEx.name,buyPrice:spread.sellPrice,sellPrice:spread.sellPrice,size:0,grossProfit:0,buyFee:0,sellFee:0,netProfit:0,slippage:0,blocked:false,message:'Not enough capital on '+sellEx.name+'.'}});
+  }
+  var tokensBought=actualSize/spread.sellPrice;
+  var fee=actualSize*sellEx.feeRate;
+  var updatedExchanges=state.exchanges.map(function(ex){return ex.id===sellEx.id?Object.assign({},ex,{balance:parseFloat((ex.balance-actualSize-fee).toFixed(2))}):ex});
+  var newHoldings=state.holdings.slice();
+  var idx=-1;
+  for(var j=0;j<newHoldings.length;j++){if(newHoldings[j].token===spread.token&&newHoldings[j].exchange===sellEx.id){idx=j;break}}
+  if(idx>=0){
+    var h=newHoldings[idx];var totalAmt=h.amount+tokensBought;
+    newHoldings[idx]=Object.assign({},h,{amount:totalAmt,avgCost:(h.avgCost*h.amount+spread.sellPrice*tokensBought)/totalAmt,currentPrice:spread.sellPrice});
+  }else{
+    newHoldings.push({token:spread.token,amount:tokensBought,avgCost:spread.sellPrice,exchange:sellEx.id,currentPrice:spread.sellPrice});
+  }
+  var newPortfolio=calcPortfolio(updatedExchanges,newHoldings);
+  var newPnl=parseFloat((newPortfolio-state.startingCapital).toFixed(2));
+  var newTurn=state.turn+1;
+  var lessons=state.lessonsSeen.slice();
+  if(lessons.indexOf('stocked_up')<0)lessons.push('stocked_up');
+  var result={success:true,token:spread.token,buyExchange:sellEx.name,sellExchange:'(holding)',buyPrice:spread.sellPrice,sellPrice:spread.sellPrice,size:parseFloat(actualSize.toFixed(2)),grossProfit:0,buyFee:parseFloat(fee.toFixed(2)),sellFee:0,netProfit:parseFloat((-fee).toFixed(2)),slippage:0,blocked:false,message:'Stocked up '+tokensBought.toFixed(2)+' '+spread.token+' on '+sellEx.name+'.'};
+  return Object.assign({},state,{turn:newTurn,exchanges:updatedExchanges,holdings:newHoldings,portfolio:newPortfolio,pnl:newPnl,tradeHistory:state.tradeHistory.concat([result]),phase:checkPhase(newPnl,newTurn,newPortfolio,config),currentResult:result,lessonsSeen:lessons,message:null});
+}
+
+function executeSellHolding(state,holdingIndex){
+  var config=getConfig(state.level);
+  var holding=state.holdings[holdingIndex];
+  if(!holding)return state;
+  var exchange=null;
+  for(var i=0;i<state.exchanges.length;i++){if(state.exchanges[i].id===holding.exchange)exchange=state.exchanges[i]}
+  if(!exchange)return state;
+  var revenue=holding.amount*holding.currentPrice;
+  var fee=revenue*exchange.feeRate;
+  var costBasis=holding.amount*holding.avgCost;
+  var netProfit=parseFloat((revenue-fee-costBasis).toFixed(2));
+  var updatedExchanges=state.exchanges.map(function(ex){return ex.id===exchange.id?Object.assign({},ex,{balance:parseFloat((ex.balance+revenue-fee).toFixed(2))}):ex});
+  var newHoldings=state.holdings.filter(function(_,i){return i!==holdingIndex});
+  var newPortfolio=calcPortfolio(updatedExchanges,newHoldings);
+  var newPnl=parseFloat((newPortfolio-state.startingCapital).toFixed(2));
+  var newTurn=state.turn+1;
+  var lessons=state.lessonsSeen.slice();
+  if(netProfit<0&&lessons.indexOf('inventory_loss')<0)lessons.push('inventory_loss');
+  var result={success:netProfit>0,token:holding.token,buyExchange:'(held)',sellExchange:exchange.name,buyPrice:holding.avgCost,sellPrice:holding.currentPrice,size:parseFloat(costBasis.toFixed(2)),grossProfit:parseFloat((revenue-costBasis).toFixed(2)),buyFee:0,sellFee:parseFloat(fee.toFixed(2)),netProfit:netProfit,slippage:0,blocked:false,message:netProfit>0?'Sold '+holding.token+' for +$'+netProfit.toFixed(2):'Sold '+holding.token+' for \u2212$'+Math.abs(netProfit).toFixed(2)+' loss.'};
+  return Object.assign({},state,{turn:newTurn,exchanges:updatedExchanges,holdings:newHoldings,portfolio:newPortfolio,pnl:newPnl,tradeHistory:state.tradeHistory.concat([result]),phase:checkPhase(newPnl,newTurn,newPortfolio,config),currentResult:result,lessonsSeen:lessons,message:null});
+}
+
+function decrementDelayed(spreads,lessons){
+  return spreads.map(function(sp){
+    if(sp.turnsUntilUnblock>0){
+      var rem=sp.turnsUntilUnblock-1;
+      if(rem<=0){if(lessons.indexOf('route_opened')<0)lessons.push('route_opened');return Object.assign({},sp,{turnsUntilUnblock:0,blocked:false,blockReason:null})}
+      return Object.assign({},sp,{turnsUntilUnblock:rem,blockReason:'Route reopening in ~'+rem+' turns'});
+    }
+    return sp;
+  });
+}
+
+function executeSkip(state,spreadIndex){
+  var config=getConfig(state.level);
+  var newTurn=state.turn+1;
+  var lessons=state.lessonsSeen.slice();
+  if(spreadIndex!==undefined){var sp=state.spreads[spreadIndex];if(sp&&sp.blocked&&sp.turnsUntilUnblock===0&&lessons.indexOf('mirage_avoided')<0)lessons.push('mirage_avoided')}
+  var dr=applyDrift(state.holdings,config);
+  var newPortfolio=calcPortfolio(state.exchanges,dr.holdings);
+  var newPnl=parseFloat((newPortfolio-state.startingCapital).toFixed(2));
+  var updatedSpreads=decrementDelayed(state.spreads,lessons);
+  if(newTurn>=config.turnLimit){
+    return Object.assign({},state,{turn:newTurn,holdings:dr.holdings,portfolio:newPortfolio,pnl:newPnl,spreads:updatedSpreads,phase:newPnl>=config.targetProfit?'won':'gameover',currentResult:null,lessonsSeen:lessons,message:dr.driftMessage||'Skipped.'});
+  }
+  var next=Object.assign({},state,{turn:newTurn,holdings:dr.holdings,portfolio:newPortfolio,pnl:newPnl,spreads:updatedSpreads,phase:'ready',currentResult:null,lessonsSeen:lessons,message:dr.driftMessage||'Skipped.'});
+  next.spreads=makeSpreads(next);
+  return next;
+}
+
+function executeNextScan(state){
+  var config=getConfig(state.level);
+  var dr=applyDrift(state.holdings,config);
+  var newPortfolio=calcPortfolio(state.exchanges,dr.holdings);
+  var newPnl=parseFloat((newPortfolio-state.startingCapital).toFixed(2));
+  var lessons=state.lessonsSeen.slice();
+  var oldVal=0;for(var i=0;i<state.holdings.length;i++)oldVal+=state.holdings[i].amount*state.holdings[i].currentPrice;
+  var newVal=0;for(var i=0;i<dr.holdings.length;i++)newVal+=dr.holdings[i].amount*dr.holdings[i].currentPrice;
+  if(oldVal-newVal>0.5&&lessons.indexOf('holding_risk')<0)lessons.push('holding_risk');
+  var updatedSpreads=decrementDelayed(state.spreads,lessons);
+  var bossSpreadSeen=state.bossSpreadSeen;
+  if(config.bossSpread){var mt=config.bossSpread.triggerTurnRange;if(state.turn>=mt[0]&&state.turn<=mt[1])bossSpreadSeen=true}
+  var next=Object.assign({},state,{holdings:dr.holdings,portfolio:newPortfolio,pnl:newPnl,phase:'ready',currentResult:null,lessonsSeen:lessons,message:dr.driftMessage,spreads:updatedSpreads,bossSpreadSeen:bossSpreadSeen});
+  next.spreads=makeSpreads(next);
+  return next;
+}
+
+// ─── UI Data ────────────────────────────────────────────────────────────────
+
+var LESSONS = {
+  first_trade:{title:'First Trade',body:"You just executed an arbitrage \u2014 buying where it's cheap, selling where it's expensive."},
+  fees_eat_profit:{title:'Fees Ate Your Profit',body:"Trading fees are the silent killer. Only trade when the net (after fees) is worth it."},
+  slippage:{title:'Slippage',body:"The price moved while you traded. The price you see isn't always the price you get."},
+  chain_mirage:{title:'Chain Mirage',body:"That spread exists BECAUSE tokens can't move. The barrier creates the opportunity \u2014 and makes it untradeable."},
+  mirage_persistent:{title:'Still Chasing Mirages?',body:"A 40% spread you can't execute is worth $0. The real skill is knowing which spreads are real."},
+  mirage_avoided:{title:'Smart Skip',body:"You spotted the mirage and walked away. Most big spreads are chain mirages."},
+  stocked_up:{title:'Stocked Up',body:"You bought tokens to hold. If the spread stays, sell next turn. But if the price drops, you're holding the bag."},
+  holding_risk:{title:'Inventory Risk',body:"Your held tokens lost value. Holding inventory is holding risk."},
+  inventory_loss:{title:'The Stock Up Trap',body:"You sold at a loss. The spread flipped. This is the stock-up cycle: buy, hold, lose."},
+  route_opened:{title:'Route Opened!',body:"A blocked route just reopened. If you have capital positioned on the buy exchange, this is your moment."},
+};
+
+var LEVEL_INTROS = {
+  1:{title:'See the Spread',details:"Two exchanges. One token. Different prices. Buy where it's cheap, sell where it's expensive.",howToPlay:['Each turn shows a spread \u2014 the price gap between two exchanges','Pick a size ($10/$25/$50/MAX) and hit "Buy \u2192 Sell" to trade','Fees eat into your profit \u2014 a 2% spread with 0.3% fees nets you ~1.7%','Skip if the net % is too low to be worth it'],stats:{Capital:'$200',Exchanges:'2',Turns:'20',Target:'+$5'}},
+  2:{title:'The Chain Mirage',details:'More exchanges. More opportunities. But some spreads are too good to be true.',howToPlay:['You now see 3 spreads per scan \u2014 tap a card to select it, then trade','BLOCKED (grey badge) = permanent mirage. Can\'t trade it \u2014 ignore these','The 15-45% spreads look amazing but they exist BECAUSE tokens can\'t move','Trade the smaller real spreads (1.5-6%) \u2014 that\'s where the actual money is'],stats:{Capital:'$300',Exchanges:'3',Turns:'25',Target:'+$8'}},
+  3:{title:'The Stock Up Trap',details:'You can now stock up \u2014 buy tokens to hold for later. But holding is risk.',howToPlay:['"Stock Up" buys tokens on the sell exchange to hold for future sells','Token prices drift each turn: -4% to +2% \u2014 skewed negative','If the spread flips direction, your held tokens lose value','Direct arb (Buy \u2192 Sell) is usually safer than stocking up','If you hold inventory, sell it quickly \u2014 don\'t wait for a bigger number'],stats:{Capital:'$200',Exchanges:'2',Turns:'20',Target:'+$6'}},
+  4:{title:'Patience Pays',details:'Some routes are blocked now but will open after a few turns. Big money if you\'re ready.',howToPlay:['"OPENING SOON" (amber badge) = delayed unblock. These are 12-25% spreads','The countdown shows how many turns until the route opens','Keep capital on the buy exchange shown in the hint text','Trade small real spreads while you wait \u2014 but don\'t spend all your capital','When the route opens, hit it with MAX size for the big payout'],stats:{Capital:'$300',Exchanges:'3',Turns:'25',Target:'+$12'}},
+  5:{title:'The Prepositioned Discovery',details:'You start with leftover tokens on exchanges. Turn old mistakes into new opportunities.',howToPlay:['Check your INVENTORY panel \u2014 you have AERO on KuCoin and PYTH on HTX','When a matching spread appears, hit "Sell" in the inventory for instant profit','No need to buy first \u2014 you\'re already positioned','But inventory drifts: sell when you\'re up, don\'t wait too long','Also trade normal spreads \u2014 your inventory is a bonus, not your whole strategy'],stats:{Capital:'$300 + tokens',Exchanges:'3',Turns:'25',Target:'+$10'}},
+  6:{title:'The Ecology',details:'Everything combines. 4 exchanges, mix of all strategies. Manage the full portfolio.',howToPlay:['Read the board: classify each spread as mirage / opening soon / tradeable','Watch exchange balances \u2014 red (<$20) means you can\'t trade from there','Don\'t spend all capital on small trades \u2014 keep reserves for big delayed unblocks','Use all three strategies: direct arb, delayed unblock, inventory sells','Stock up sparingly \u2014 drift skews negative'],stats:{Capital:'$400',Exchanges:'4',Turns:'30',Target:'+$18'}},
+  7:{title:'Trophic Lift',details:'The boss level. A massive 46% ZRO spread appears around turn 30-35. Will you be ready?',howToPlay:['Turns 1-20: Trade selectively. Only take 5%+ spreads. Keep $80+ on KuCoin','Turns 20-29: Be conservative. Build profit buffer but preserve capital','Turns 30-35: The 46% ZRO boss spread appears \u2014 select it, hit MAX','If you chased every small trade and depleted capital, you\'ll miss the big one','The lesson: ordinary scanning creates conditions for extraordinary capture'],stats:{Capital:'$400',Exchanges:'4',Turns:'40',Target:'+$25'}},
+};
+
+var LEVEL_SUBTITLES = {
+  1:'You see the spread. Fees are real. Timing matters.',
+  2:'Not everything that glitters is tradeable.',
+  3:'Holding inventory is holding risk. The spread can flip.',
+  4:'Readiness beats speed. Capital positioning is the edge.',
+  5:'Your "mistakes" became your best positions.',
+  6:'The ecology rewards portfolio thinking over impulse.',
+  7:'Ordinary scanning, extraordinary capture. The trophic lift.',
+};
+
+var LEVEL_INSIGHTS = {
+  1:"A spread isn't profit until fees are paid. The real arbitrageur calculates the net.",
+  2:"The biggest spreads are mirages. The gap exists because the barrier exists.",
+  3:"Holding inventory is holding risk. The stock-up cycle feels productive but every token can move against you.",
+  4:"Transfer arb rewards patience. Having capital positioned on the right exchange when a route opens is the real alpha.",
+  5:"Prepositioned arb turns leftover inventory into opportunity. What looks like a mistake can become your best trade.",
+  6:"The three strategies \u2014 direct arb, transfer arb, prepositioned arb \u2014 form an ecology. The best arbitrageurs manage all three.",
+  7:"Trophic lift: ordinary scanning creates conditions for extraordinary capture. The patient hunter eats best.",
+};
+
+var MAX_LEVEL = 7;
+
+// ─── App State ──────────────────────────────────────────────────────────────
+
+var game = null;
+var currentLevel = 1;
+var selectedSpread = 0;
+var selectedSize = 25;
+var lessonToast = null;
+var lessonTimer = null;
+var seenLessonsUI = [];
+var highestUnlocked = 1;
+
+function loadProgress(){
+  try{
+    var s=localStorage.getItem('arb_academy_level');
+    if(s)currentLevel=Math.min(parseInt(s,10)||1,MAX_LEVEL);
+    var u=localStorage.getItem('arb_academy_unlocked');
+    if(u)highestUnlocked=Math.min(parseInt(u,10)||1,MAX_LEVEL);
+    if(highestUnlocked<currentLevel)highestUnlocked=currentLevel;
+  }catch(e){}
+}
+
+function saveProgress(){
+  try{
+    localStorage.setItem('arb_academy_level',String(currentLevel));
+    localStorage.setItem('arb_academy_unlocked',String(highestUnlocked));
+  }catch(e){}
+}
+
+loadProgress();
+
+// ─── Render helpers ─────────────────────────────────────────────────────────
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+function getExchangeNames(){
+  var m={};if(!game)return m;
+  for(var i=0;i<game.exchanges.length;i++)m[game.exchanges[i].id]=game.exchanges[i].name;
+  return m;
+}
+
+function getSpread(){
+  if(!game||!game.spreads.length)return null;
+  return game.spreads[selectedSpread]||game.spreads[0];
+}
+
+function pnlColor(v){return v>0?'var(--emerald)':v<0?'var(--red)':'var(--text3)'}
+function netClass(v){return v>1.5?'net-good':v>0?'net-ok':'net-bad'}
+function balClass(v){return v<20?'low':v<50?'warn':'val'}
+
+// ─── Lesson handling ────────────────────────────────────────────────────────
+
+function checkLessons(){
+  if(!game)return;
+  for(var i=0;i<game.lessonsSeen.length;i++){
+    var k=game.lessonsSeen[i];
+    if(seenLessonsUI.indexOf(k)<0){
+      seenLessonsUI.push(k);
+      showLesson(k);
+      return;
+    }
+  }
+}
+
+function showLesson(key){
+  lessonToast=key;
+  if(lessonTimer)clearTimeout(lessonTimer);
+  lessonTimer=setTimeout(function(){lessonToast=null;renderToast()},7000);
+  renderToast();
+}
+
+function dismissLesson(){
+  lessonToast=null;
+  if(lessonTimer)clearTimeout(lessonTimer);
+  renderToast();
+}
+
+function renderToast(){
+  var el=document.getElementById('toast-container');
+  if(!el)return;
+  if(!lessonToast||!LESSONS[lessonToast]){el.innerHTML='';return}
+  var l=LESSONS[lessonToast];
+  el.innerHTML='<div class="toast"><div class="toast-header"><div><div class="toast-title">'+esc(l.title)+'</div><div class="toast-body">'+esc(l.body)+'</div></div><button class="toast-close" onclick="dismissLesson()">&times;</button></div></div>';
+}
+
+// ─── Actions ────────────────────────────────────────────────────────────────
+
+function startLevel(level){
+  currentLevel=level;
+  if(level>highestUnlocked)highestUnlocked=level;
+  saveProgress();
+  game=createGame(level);
+  selectedSpread=0;
+  selectedSize=25;
+  seenLessonsUI=[];
+  lessonToast=null;
+  if(lessonTimer)clearTimeout(lessonTimer);
+  render();
+}
+
+function selectLevel(level){
+  if(level>highestUnlocked)return;
+  currentLevel=level;
+  saveProgress();
+  game=null;
+  selectedSpread=0;
+  render();
+}
+
+function selectSpread(idx){
+  selectedSpread=idx;
+  render();
+}
+
+function selectSize(sz){
+  selectedSize=sz;
+  render();
+}
+
+function doTrade(){
+  if(!game||!game.spreads.length)return;
+  game=executeTrade(game,selectedSpread,selectedSize);
+  checkLessons();
+  render();
+}
+
+function doStock(){
+  if(!game||!game.spreads.length)return;
+  game=executeStockUp(game,selectedSpread,selectedSize);
+  checkLessons();
+  render();
+}
+
+function doSell(idx){
+  if(!game)return;
+  game=executeSellHolding(game,idx);
+  checkLessons();
+  render();
+}
+
+function doSkip(){
+  if(!game)return;
+  game=executeSkip(game,selectedSpread);
+  selectedSpread=0;
+  checkLessons();
+  render();
+}
+
+function doNextScan(){
+  if(!game)return;
+  game=executeNextScan(game);
+  selectedSpread=0;
+  checkLessons();
+  render();
+}
+
+function goToIntro(){
+  game=null;
+  render();
+}
+
+// ─── Render ─────────────────────────────────────────────────────────────────
+
+function render(){
+  var app=document.getElementById('app');
+  if(!game){renderIntro(app);return}
+  if(game.phase==='won'||game.phase==='gameover'){renderTerminal(app);return}
+  renderGameplay(app);
+  renderToast();
+}
+
+function renderIntro(app){
+  var intro=LEVEL_INTROS[currentLevel]||LEVEL_INTROS[1];
+  var html='<div class="game-wrap"><div class="screen-center">';
+
+  // Level selector
+  html+='<div class="level-selector">';
+  for(var i=1;i<=MAX_LEVEL;i++){
+    var cls=i===currentLevel?'lvl-btn mono on':i<=highestUnlocked?'lvl-btn mono off':'lvl-btn mono locked';
+    html+='<button class="'+cls+'" onclick="selectLevel('+i+')">'+i+'</button>';
+  }
+  html+='</div>';
+
+  html+='<div class="intro-tag mono">Level '+currentLevel+'</div>';
+  html+='<div class="intro-title">'+esc(intro.title)+'</div>';
+  html+='<div class="intro-desc">'+esc(intro.details)+'</div>';
+
+  // Stats
+  html+='<div class="stats-grid">';
+  var keys=Object.keys(intro.stats);
+  for(var i=0;i<keys.length;i++){
+    var k=keys[i];
+    html+='<div class="stat-cell"><div class="stat-val mono'+(k==='Target'?' target':'')+'">'+esc(intro.stats[k])+'</div><div class="stat-label">'+esc(k)+'</div></div>';
+  }
+  html+='</div>';
+
+  // How to play
+  html+='<div class="how-to"><div class="how-to-title">How to Play</div>';
+  for(var i=0;i<intro.howToPlay.length;i++){
+    html+='<div class="how-to-item"><span class="how-to-bullet">&#9654;</span><span class="how-to-text">'+esc(intro.howToPlay[i])+'</span></div>';
+  }
+  html+='</div>';
+
+  html+='<button class="btn-start" onclick="startLevel('+currentLevel+')">Start Scanning</button>';
+  html+='</div></div><div id="toast-container"></div>';
+  app.innerHTML=html;
+}
+
+function renderTerminal(app){
+  var won=game.phase==='won';
+  var config=getConfig(game.level);
+  var hasNext=won&&game.level<MAX_LEVEL;
+
+  if(won&&game.level+1>highestUnlocked){highestUnlocked=game.level+1;saveProgress()}
+
+  var html='<div class="game-wrap">';
+  html+=renderStatusBar();
+  html+='<div class="screen-center">';
+  html+='<div class="terminal-title" style="color:'+(won?'var(--emerald)':'var(--red)')+'">'+(won?'Level Complete':'Game Over')+'</div>';
+
+  var sub=won?LEVEL_SUBTITLES[game.level]:(game.portfolio<2?'Capital depleted.':'Ran out of turns. P&L: '+(game.pnl>=0?'+':'')+' $'+game.pnl.toFixed(2));
+  html+='<div class="terminal-sub">'+esc(sub)+'</div>';
+
+  var winners=0,losers=0;
+  for(var i=0;i<game.tradeHistory.length;i++){if(game.tradeHistory[i].netProfit>0)winners++;else losers++}
+
+  html+='<div class="terminal-stats mono">';
+  html+='<span class="label">Trades</span><span class="val">'+game.tradeHistory.length+'</span>';
+  html+='<span class="label">Winners</span><span class="val" style="color:var(--emerald)">'+winners+'</span>';
+  html+='<span class="label">Losers</span><span class="val" style="color:var(--red)">'+losers+'</span>';
+  html+='<span class="label">Total P&L</span><span class="val" style="color:'+pnlColor(game.pnl)+';font-weight:600">'+(game.pnl>=0?'+':'')+'$'+game.pnl.toFixed(2)+'</span>';
+  html+='<span class="label">Portfolio</span><span class="val">$'+game.portfolio.toFixed(2)+'</span>';
+  html+='</div>';
+
+  if(won){
+    html+='<div class="insight"><b>Insight:</b> '+esc(LEVEL_INSIGHTS[game.level])+'</div>';
+  }
+
+  if(hasNext){
+    var ni=LEVEL_INTROS[game.level+1];
+    html+='<div class="next-preview"><div class="next-tag mono">Up Next \u2014 Level '+(game.level+1)+'</div><div class="next-title">'+esc(ni.title)+'</div><div class="next-desc">'+esc(ni.details)+'</div></div>';
+  }
+
+  html+='<div class="terminal-btns">';
+  if(hasNext)html+='<button class="btn-primary" onclick="startLevel('+(game.level+1)+')">Next Level \u2192</button>';
+  var replayLabel=hasNext?'Replay':won?'Play Again':'Try Again';
+  var replayClass=hasNext?'btn-secondary':won?'btn-primary':'btn-secondary';
+  html+='<button class="'+replayClass+'" onclick="startLevel('+game.level+')">'+replayLabel+'</button>';
+  html+='</div>';
+
+  html+='</div></div><div id="toast-container"></div>';
+  app.innerHTML=html;
+}
+
+function renderStatusBar(){
+  var config=getConfig(game.level);
+  var pc=game.pnl>0?'var(--emerald)':game.pnl<0?'var(--red)':'var(--text3)';
+  return '<div class="status-bar"><div class="status-left"><span class="mono" style="color:var(--text3)">LEVEL '+game.level+'</span><span class="mono" style="color:var(--text3)">TURN <span style="color:#D4D4D8">'+game.turn+'</span><span style="color:var(--text4)">/'+config.turnLimit+'</span></span></div><div class="status-right"><span class="mono" style="color:var(--text3)">P&amp;L: <span style="color:'+pc+'">'+(game.pnl>=0?'+':'')+'$'+game.pnl.toFixed(2)+'</span></span><span class="mono" style="color:var(--text3)">TARGET: <span style="color:var(--amber)">+$'+config.targetProfit+'</span></span></div></div>';
+}
+
+function renderGameplay(app){
+  var config=getConfig(game.level);
+  var spread=getSpread();
+  var names=getExchangeNames();
+  var compact=game.exchanges.length>3;
+
+  var html='<div class="game-wrap">';
+  html+=renderStatusBar();
+  html+='<div class="game-body">';
+
+  // Exchanges
+  html+='<div class="exchanges'+(compact?' compact':'')+'">';
+  for(var i=0;i<game.exchanges.length;i++){
+    var ex=game.exchanges[i];
+    var role='none';
+    if(spread&&ex.id===spread.buyExchange)role='buy';
+    else if(spread&&ex.id===spread.sellExchange)role='sell';
+
+    var price=0;
+    if(spread&&ex.id===spread.buyExchange)price=spread.buyPrice;
+    else if(spread&&ex.id===spread.sellExchange)price=spread.sellPrice;
+
+    if(compact){
+      html+='<div class="ex-panel compact '+(role!=='none'?role:'')+'">';
+      html+='<div class="ex-header"><span class="ex-name" style="font-size:11px">'+esc(ex.name)+'</span>';
+      if(role!=='none')html+='<span class="ex-role '+role+'">'+role+'</span>';
+      html+='</div>';
+      html+='<div class="ex-price" style="color:'+balColorHex(ex.balance)+'">$'+ex.balance.toFixed(0)+'</div>';
+      html+='<div class="ex-fee mono">Fee: '+(ex.feeRate*100).toFixed(1)+'%</div>';
+      html+='</div>';
+    }else{
+      html+='<div class="ex-panel '+(role!=='none'?role:'')+'">';
+      html+='<div class="ex-header"><span class="ex-name">'+esc(ex.name)+'</span>';
+      if(role!=='none')html+='<span class="ex-role '+role+'">'+role+'</span>';
+      html+='</div>';
+      html+='<div class="ex-price mono">'+(price>0?'$'+price.toFixed(4):'\u2014')+'</div>';
+      html+='<div class="ex-balance mono">Balance: <span class="'+balClass(ex.balance)+'">$'+ex.balance.toFixed(2)+'</span></div>';
+      html+='<div class="ex-fee mono">Fee: '+(ex.feeRate*100).toFixed(1)+'%</div>';
+      html+='</div>';
+    }
+  }
+  html+='</div>';
+
+  // Ready phase
+  if(game.phase==='ready'){
+    var hasMultiple=game.spreads.length>1;
+
+    // Spread cards (multiple)
+    if(hasMultiple){
+      html+='<div><div class="scanner-label mono">Scanner \u2014 '+game.spreads.length+' opportunities</div><div class="spread-cards">';
+      for(var i=0;i<game.spreads.length;i++){
+        var sp=game.spreads[i];
+        var isDelayed=sp.blocked&&sp.turnsUntilUnblock>0;
+        var isMirage=sp.blocked&&sp.turnsUntilUnblock===0;
+        var sel=i===selectedSpread;
+        var cardClass='spread-card'+(sel?' selected':'')+(isDelayed?' delayed':'');
+
+        var pctClass=isMirage?'mirage':isDelayed?'delayed':sp.spreadPct>=8?'high':'mid';
+
+        html+='<button class="'+cardClass+'" onclick="selectSpread('+i+')">';
+        html+='<div class="sc-top"><div class="sc-token mono">'+esc(sp.token)+'/USDT ';
+        if(isDelayed)html+='<span class="badge opening">opening soon</span>';
+        else if(isMirage)html+='<span class="badge blocked">blocked</span>';
+        else if(sp.spreadPct>=8)html+='<span class="badge tradeable">tradeable</span>';
+        html+='</div><span class="sc-pct mono '+pctClass+'">'+sp.spreadPct+'%</span></div>';
+        html+='<div class="sc-bottom"><span class="mono">'+esc(names[sp.buyExchange])+' \u2192 '+esc(names[sp.sellExchange])+'</span><span class="mono '+netClass(sp.netPct)+'">net '+sp.netPct+'%</span></div>';
+        if(isDelayed){
+          html+='<div class="sc-delayed-info"><div class="timer mono">Route opens in ~'+sp.turnsUntilUnblock+' turns</div><div class="hint mono">Keep $'+sp.maxSize.toFixed(0)+'+ on '+esc(names[sp.buyExchange])+'</div></div>';
+        }
+        html+='</button>';
+      }
+      html+='</div></div>';
+    }
+
+    // Single spread display
+    if(!hasMultiple&&spread){
+      html+='<div class="spread-single">';
+      html+='<div class="token mono">'+esc(spread.token)+'/USDT</div>';
+      html+='<div class="pct-row"><span class="pct mono">'+spread.spreadPct+'%</span><span class="pct-label">spread</span></div>';
+      var nc=netClass(spread.netPct);
+      html+='<div class="net-row"><span class="net mono '+nc+'">'+spread.netPct+'%</span><span class="pct-label">after fees</span></div>';
+      html+='<div class="details mono">Max: $'+spread.maxSize.toFixed(0)+' \u00b7 Est: <span class="'+nc+'">$'+spread.netDollar.toFixed(2)+'</span></div>';
+      html+='</div>';
+    }
+
+    // Holdings panel
+    if(game.holdings.length>0){
+      var totalPnl=0;
+      for(var i=0;i<game.holdings.length;i++){var h=game.holdings[i];totalPnl+=h.amount*(h.currentPrice-h.avgCost)}
+      html+='<div class="holdings"><div class="holdings-header"><span class="holdings-label mono">Inventory</span><span class="mono" style="font-size:11px;color:'+(totalPnl>=0?'var(--emerald)':'var(--red)')+'">'+(totalPnl>=0?'+':'')+'$'+totalPnl.toFixed(2)+'</span></div>';
+      for(var i=0;i<game.holdings.length;i++){
+        var h=game.holdings[i];
+        var hp=h.amount*(h.currentPrice-h.avgCost);
+        html+='<div class="holding-row mono"><span><span class="holding-info">'+h.amount.toFixed(2)+' '+esc(h.token)+'</span><span class="holding-ex"> @ '+esc(names[h.exchange])+'</span></span><div class="holding-right"><span style="color:'+(hp>=0?'var(--emerald)':'var(--red)')+'">'+(hp>=0?'+':'')+'$'+hp.toFixed(2)+'</span><button class="sell-btn" onclick="doSell('+i+')">Sell</button></div></div>';
+      }
+      html+='</div>';
+    }
+
+    // Trade controls
+    if(spread){
+      var buyEx=null;
+      for(var i=0;i<game.exchanges.length;i++){if(game.exchanges[i].id===spread.buyExchange)buyEx=game.exchanges[i]}
+      if(buyEx){
+        var maxSize=Math.min(buyEx.balance,spread.maxSize);
+        var presets=[10,25,50].filter(function(v){return v<=maxSize});
+
+        html+='<div class="controls"><div class="controls-label mono">Execute Trade</div><div class="size-row">';
+        for(var i=0;i<presets.length;i++){
+          var v=presets[i];
+          html+='<button class="size-btn mono '+(selectedSize===v?'on':'off')+'" onclick="selectSize('+v+')">$'+v+'</button>';
+        }
+        var maxVal=Math.floor(maxSize);
+        html+='<button class="size-btn mono '+(selectedSize===maxVal?'on':'off')+'" onclick="selectSize('+maxVal+')">MAX</button>';
+        html+='</div><div class="action-row">';
+        html+='<button class="btn-trade" onclick="doTrade()">Buy '+esc(spread.token)+' \u2192 Sell</button>';
+        if(config.canStockUp){
+          html+='<button class="btn-stock" onclick="doStock()">Stock Up</button>';
+        }
+        html+='<button class="btn-skip" onclick="doSkip()">Skip</button>';
+        html+='</div></div>';
+      }
+    }
+
+    // Message
+    if(game.message){
+      var mc=game.message.indexOf('lost')>=0?'var(--red)':game.message.indexOf('gained')>=0?'var(--emerald)':'var(--text3)';
+      html+='<div class="game-msg mono" style="color:'+mc+'">'+esc(game.message)+'</div>';
+    }
+  }
+
+  // Result phase
+  if(game.phase==='result'&&game.currentResult){
+    var r=game.currentResult;
+    if(r.blocked){
+      html+='<div class="result blocked fade-in">';
+      html+='<div style="color:var(--red);font-size:11px;text-transform:uppercase;letter-spacing:0.08em;font-weight:600;margin-bottom:8px">TRADE FAILED</div>';
+      html+='<div class="result-amount" style="color:var(--red)">BLOCKED</div>';
+      html+='<div style="font-size:13px;color:rgba(248,113,113,0.7);margin-bottom:4px">'+esc(r.token)+' \u00b7 '+esc(r.buyExchange)+' \u2192 '+esc(r.sellExchange)+'</div>';
+      html+='<div class="result-msg">'+esc(r.message)+'</div>';
+      html+='<div class="blocked-box">The spread looked real. But tokens can\'t move between these exchanges right now. <b>The gap exists because of the barrier.</b></div>';
+      html+='<div style="font-size:11px;color:var(--text4);margin-bottom:16px">No capital lost \u2014 but you burned a turn.</div>';
+      html+='<button class="btn-next" onclick="doNextScan()">Next Scan \u2192</button>';
+      html+='</div>';
+    }else{
+      var isP=r.netProfit>0;
+      html+='<div class="result fade-in '+(isP?'profit':'loss')+'">';
+      html+='<div class="result-amount mono" style="color:'+(isP?'var(--emerald)':'var(--red)')+'">'+(isP?'+':'')+'$'+r.netProfit.toFixed(2)+'</div>';
+      html+='<div class="result-msg">'+esc(r.message)+'</div>';
+      html+='<div class="result-grid mono">';
+      html+='<span class="label">Size</span><span class="val">$'+r.size.toFixed(2)+'</span>';
+      html+='<span class="label">Buy @ '+esc(r.buyExchange)+'</span><span class="val">$'+r.buyPrice.toFixed(4)+'</span>';
+      html+='<span class="label">Sell @ '+esc(r.sellExchange)+'</span><span class="val">$'+r.sellPrice.toFixed(4)+'</span>';
+      html+='<span class="label">Gross</span><span class="val">$'+r.grossProfit.toFixed(2)+'</span>';
+      html+='<span class="label">Buy fee</span><span class="val" style="color:rgba(248,113,113,0.7)">\u2212$'+r.buyFee.toFixed(2)+'</span>';
+      html+='<span class="label">Sell fee</span><span class="val" style="color:rgba(248,113,113,0.7)">\u2212$'+r.sellFee.toFixed(2)+'</span>';
+      if(r.slippage>0){html+='<span class="label">Slippage</span><span class="val" style="color:rgba(251,191,36,0.7)">\u2212'+r.slippage.toFixed(2)+'%</span>'}
+      html+='<div class="sep"></div>';
+      html+='<span class="label" style="font-weight:600;color:var(--text2)">Net</span><span class="val" style="font-weight:600;color:'+(isP?'var(--emerald)':'var(--red)')+'">'+(isP?'+':'')+'$'+r.netProfit.toFixed(2)+'</span>';
+      html+='</div>';
+      html+='<button class="btn-next" onclick="doNextScan()">Next Scan \u2192</button>';
+      html+='</div>';
+    }
+  }
+
+  // Trade log
+  if(game.tradeHistory.length>0){
+    html+='<div class="trade-log"><div class="trade-log-label mono">Trade Log</div><div class="log-scroll">';
+    for(var i=game.tradeHistory.length-1;i>=0;i--){
+      var t=game.tradeHistory[i];
+      var lc=t.blocked?'var(--red)':t.netProfit>0?'var(--emerald)':'var(--red)';
+      var rv=t.blocked?'MIRAGE':(t.netProfit>0?'+':'')+' $'+t.netProfit.toFixed(2);
+      html+='<div class="log-row mono"><span>'+esc(t.token)+' \u00b7 '+esc(t.buyExchange)+'\u2192'+esc(t.sellExchange)+(t.blocked?' \u00b7 BLOCKED':' \u00b7 $'+t.size)+'</span><span style="color:'+lc+'">'+rv+'</span></div>';
+    }
+    html+='</div></div>';
+  }
+
+  html+='</div></div><div id="toast-container"></div>';
+  app.innerHTML=html;
+  renderToast();
+}
+
+function balColorHex(v){return v<20?'var(--red)':v<50?'var(--amber)':'var(--text)'}
+
+// ─── Init ───────────────────────────────────────────────────────────────────
+
+render();
+</script>
+</body>
+</html>
