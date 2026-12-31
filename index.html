@@ -529,77 +529,77 @@ var LESSONS = {
 };
 
 var LEVEL_INTROS = {
-  1:{title:'See the Spread',details:"Two exchanges. One token. Different prices. Buy where it's cheap, sell where it's expensive.",howToPlay:['Each turn shows a spread \u2014 the price gap between two exchanges','Pick a size ($10/$25/$50/MAX) and hit "Buy \u2192 Sell" to trade','Fees eat into your profit \u2014 a 2% spread with 0.3% fees nets you ~1.7%','Skip if the net % is too low to be worth it'],stats:{Capital:'$200',Exchanges:'2',Turns:'20',Target:'+$5'}},
-  2:{title:'The Chain Mirage',details:'More exchanges. More opportunities. But some spreads are too good to be true.',howToPlay:['You now see 3 spreads per scan \u2014 tap a card to select it, then trade','BLOCKED (grey badge) = permanent mirage. Can\'t trade it \u2014 ignore these','The 15-45% spreads look amazing but they exist BECAUSE tokens can\'t move','Trade the smaller real spreads (1.5-6%) \u2014 that\'s where the actual money is'],stats:{Capital:'$300',Exchanges:'3',Turns:'25',Target:'+$8'}},
-  3:{title:'The Stock Up Trap',details:'You can now stock up \u2014 buy tokens to hold for later. But holding is risk.',howToPlay:['"Stock Up" buys tokens on the sell exchange to hold for future sells','Token prices drift each turn: -4% to +2% \u2014 skewed negative','If the spread flips direction, your held tokens lose value','Direct arb (Buy \u2192 Sell) is usually safer than stocking up','If you hold inventory, sell it quickly \u2014 don\'t wait for a bigger number'],stats:{Capital:'$200',Exchanges:'2',Turns:'20',Target:'+$6'}},
-  4:{title:'Patience Pays',details:'Some routes are blocked now but will open after a few turns. Big money if you\'re ready.',howToPlay:['"OPENING SOON" (amber badge) = delayed unblock. These are 12-25% spreads','The countdown shows how many turns until the route opens','Keep capital on the buy exchange shown in the hint text','Trade small real spreads while you wait \u2014 but don\'t spend all your capital','When the route opens, hit it with MAX size for the big payout'],stats:{Capital:'$300',Exchanges:'3',Turns:'25',Target:'+$12'}},
-  5:{title:'The Prepositioned Discovery',details:'You start with leftover tokens on exchanges. Turn old mistakes into new opportunities.',howToPlay:['Check your INVENTORY panel \u2014 you have AERO on KuCoin and PYTH on HTX','When a matching spread appears, hit "Sell" in the inventory for instant profit','No need to buy first \u2014 you\'re already positioned','But inventory drifts: sell when you\'re up, don\'t wait too long','Also trade normal spreads \u2014 your inventory is a bonus, not your whole strategy'],stats:{Capital:'$300 + tokens',Exchanges:'3',Turns:'25',Target:'+$10'}},
-  6:{title:'The Ecology',details:'Everything combines. 4 exchanges, mix of all strategies. Manage the full portfolio.',howToPlay:['Read the board: classify each spread as mirage / opening soon / tradeable','Watch exchange balances \u2014 red (<$20) means you can\'t trade from there','Don\'t spend all capital on small trades \u2014 keep reserves for big delayed unblocks','Use all three strategies: direct arb, delayed unblock, inventory sells','Stock up sparingly \u2014 drift skews negative'],stats:{Capital:'$400',Exchanges:'4',Turns:'30',Target:'+$18'}},
-  7:{title:'Trophic Lift',details:'The boss level. A massive 46% ZRO spread appears around turn 30-35. Will you be ready?',howToPlay:['Turns 1-20: Trade selectively. Only take 5%+ spreads. Keep $80+ on KuCoin','Turns 20-29: Be conservative. Build profit buffer but preserve capital','Turns 30-35: The 46% ZRO boss spread appears \u2014 select it, hit MAX','If you chased every small trade and depleted capital, you\'ll miss the big one','The lesson: ordinary scanning creates conditions for extraordinary capture'],stats:{Capital:'$400',Exchanges:'4',Turns:'40',Target:'+$25'}},
+  1:{title:'Your First Trade',details:'A token costs $1.00 on KuCoin but $1.05 on HTX. Buy on KuCoin, sell on HTX \u2014 that\'s a 5% spread. But there are fees. Let\'s see if you can still profit.',howToPlay:['Each turn shows a price gap between two exchanges','Pick a trade size ($10/$25/$50/MAX) and hit "Buy \u2192 Sell"','Trading fees eat into your profit \u2014 check the "net %" before you trade','If the net % is below 1%, it\'s probably not worth it \u2014 hit Skip'],stats:{Capital:'$200',Exchanges:'2',Turns:'20',Target:'+$5'}},
+  2:{title:'Too Good to Be True',details:'You\'ll now see multiple opportunities at once. Some show 30% or 40% spreads. Incredible, right? Try trading one and see what happens.',howToPlay:['You see 3 spreads per scan \u2014 tap a card to select it, then trade','Some spreads say BLOCKED \u2014 these tokens can\'t move between exchanges','The huge spreads exist BECAUSE they\'re blocked. No one can close the gap','Look for the smaller spreads without a BLOCKED badge \u2014 those are real'],stats:{Capital:'$300',Exchanges:'3',Turns:'25',Target:'+$8'}},
+  3:{title:'The Holding Trap',details:'New option: "Stock Up" lets you buy tokens and hold them for later. Sounds smart \u2014 buy now, sell next turn for instant profit. But prices move while you wait.',howToPlay:['"Stock Up" buys tokens to hold. You can sell them from your Inventory panel later','But token prices change each turn \u2014 usually dropping, sometimes rising','If the price drops, your held tokens lose value. You might sell at a loss','Buying and selling instantly (Buy \u2192 Sell) is safer than holding','If you do hold tokens, sell them quickly \u2014 don\'t wait hoping for more'],stats:{Capital:'$200',Exchanges:'2',Turns:'20',Target:'+$6'}},
+  4:{title:'Wait for It',details:'Some routes are blocked today but will open in a few turns. When they do, the spreads are huge \u2014 12-25%. The question is: will you have money ready when it opens?',howToPlay:['Look for "OPENING SOON" with a countdown \u2014 these routes will unblock','The hint tells you which exchange to keep money on. Don\'t spend it','Make small trades while you wait, but keep enough cash for the big one','When the countdown hits zero, the route opens \u2014 trade it at MAX size','If you spent everything on small trades, you\'ll watch the big one expire'],stats:{Capital:'$300',Exchanges:'3',Turns:'25',Target:'+$12'}},
+  5:{title:'Hidden Advantage',details:'You start this level with leftover tokens sitting on exchanges \u2014 from "mistakes" you made earlier. But look closer: the scanner might show you can sell them at a profit.',howToPlay:['Check your INVENTORY panel \u2014 you already have tokens on KuCoin and HTX','When the scanner shows a matching spread, hit "Sell" in the inventory','You don\'t need to buy anything \u2014 you\'re already in position. Free profit','But inventory value changes each turn. Sell when you\'re up, not down','Also trade normal spreads \u2014 your starting tokens are a bonus, not everything'],stats:{Capital:'$300 + tokens',Exchanges:'3',Turns:'25',Target:'+$10'}},
+  6:{title:'The Full Picture',details:'4 exchanges. Everything you\'ve learned \u2014 all at once. Blocked routes, opening routes, inventory, real spreads. This is what real arbitrage looks like.',howToPlay:['Each spread card tells you what it is: BLOCKED (ignore), OPENING SOON (wait for it), or tradeable (go)','Watch your balances on all 4 exchanges \u2014 red means that exchange is running dry','Don\'t drain one exchange chasing small trades \u2014 you\'ll miss big openings','Mix your strategies: quick small trades + waiting for big openings + selling inventory','Think about where your money is, not just how much you have'],stats:{Capital:'$400',Exchanges:'4',Turns:'30',Target:'+$18'}},
+  7:{title:'The Big One',details:'This is the final test. Play 40 turns. Somewhere around turn 30, a massive 46% spread will appear \u2014 one trade could net you $20. But only if you saved your capital for it.',howToPlay:['Turns 1-20: Be selective. Only trade spreads above 5%. Keep at least $80 on KuCoin','Turns 20-29: Stay disciplined. Build a small profit cushion but protect your reserves','Turns 30-35: A 46% ZRO spread appears. Select it, hit MAX, execute','If you spent everything chasing small trades \u2014 you\'ll watch it expire','The whole game has been building to this: patience beats speed'],stats:{Capital:'$400',Exchanges:'4',Turns:'40',Target:'+$25'}},
 };
 
 var LEVEL_SUBTITLES = {
-  1:'You see the spread. Fees are real. Timing matters.',
-  2:'Not everything that glitters is tradeable.',
-  3:'Holding inventory is holding risk. The spread can flip.',
-  4:'Readiness beats speed. Capital positioning is the edge.',
-  5:'Your "mistakes" became your best positions.',
-  6:'The ecology rewards portfolio thinking over impulse.',
-  7:'Ordinary scanning, extraordinary capture. The trophic lift.',
+  1:'You see the spread. Fees are real.',
+  2:'The biggest numbers on screen were fake. Now you know what to ignore.',
+  3:'Holding tokens feels productive. But every minute you hold, the price can move against you.',
+  4:'The best trades came from waiting, not rushing.',
+  5:'What looked like a mistake was actually your best position.',
+  6:'You managed 4 exchanges and multiple strategies at once.',
+  7:'You waited 30 turns for one trade. And it was worth more than all the others combined.',
 };
 
 var LEVEL_INSIGHTS = {
-  1:"A spread isn't profit until fees are paid. The real arbitrageur calculates the net.",
-  2:"The biggest spreads are mirages. The gap exists because the barrier exists.",
-  3:"Holding inventory is holding risk. The stock-up cycle feels productive but every token can move against you.",
-  4:"Transfer arb rewards patience. Having capital positioned on the right exchange when a route opens is the real alpha.",
-  5:"Prepositioned arb turns leftover inventory into opportunity. What looks like a mistake can become your best trade.",
-  6:"The three strategies \u2014 direct arb, transfer arb, prepositioned arb \u2014 form an ecology. The best arbitrageurs manage all three.",
-  7:"Trophic lift: ordinary scanning creates conditions for extraordinary capture. The patient hunter eats best.",
+  1:"A spread isn't profit until fees are paid. Always check the net % before you trade.",
+  2:"If a spread looks too good to be true, it probably is. Big spreads persist because tokens can't move \u2014 that's what makes them untradeable.",
+  3:"Buying tokens to hold feels like a clever move. But prices drift against you more often than not. Instant trades are safer than holding.",
+  4:"The traders who made the most money weren't the fastest \u2014 they were the most prepared. Having capital on the right exchange when a route opens is the real edge.",
+  5:"Sometimes your best trade comes from tokens you already have. What felt like a mistake earlier became free money because you were already in position.",
+  6:"Real arbitrage isn't one trick \u2014 it's reading the whole board. Quick trades for income, patience for big openings, and always knowing where your money is.",
+  7:"The small trades were practice. The big trade was the point. Everything you scanned, skipped, and learned created the conditions for that one moment.",
 };
 
 var LEVEL_BRIEFINGS = {
   2:[
-    'You now know what a spread is and how fees eat into it.',
-    'Next up: you\'ll see 3 spreads per scan. Some look incredible \u2014 15%, 30%, even 40%.',
-    'But the biggest spreads are mirages. They exist because tokens can\'t move between exchanges.',
-    'Your job: ignore the big fake numbers. Trade the small real ones.',
-    'Tap a spread card to select it, then hit Buy \u2192 Sell.',
+    'Nice work. You can spot a spread and calculate whether fees make it worth trading.',
+    'Next up: you\'ll see 3 opportunities per scan instead of one.',
+    'Some will show huge numbers \u2014 15%, 30%, even 40%. Don\'t get excited yet.',
+    'Those big spreads exist because the tokens are stuck. You can\'t actually trade them.',
+    'Your job: learn to tell real opportunities from fake ones.',
   ],
   3:[
-    'You can now tell mirages from real spreads. Big + BLOCKED = ignore.',
-    'Next up: a new button appears \u2014 Stock Up. It lets you buy tokens to hold.',
-    'The idea: buy tokens on the sell exchange now, sell them instantly next turn.',
-    'But token prices drift each turn: -4% to +2% \u2014 skewed negative.',
-    'Direct arb (Buy \u2192 Sell) is usually safer. Stock up only on big spreads you plan to sell quickly.',
+    'Good \u2014 you can now spot the fakes. Big number + BLOCKED = walk away.',
+    'Next up: a new button appears \u2014 "Stock Up." It lets you buy tokens and hold them.',
+    'The idea sounds smart: buy now, sell instantly next turn when the spread appears.',
+    'But there\'s a catch. Token prices change between turns \u2014 and they usually drop.',
+    'You\'ll learn why instant trades (Buy \u2192 Sell) are almost always better than holding.',
   ],
   4:[
-    'You\'ve felt the stock-up trap \u2014 holding inventory drifts against you.',
-    'Next up: some spreads show "OPENING SOON" with a countdown.',
-    'These are blocked routes that WILL open after a few turns \u2014 with 12-25% spreads.',
-    'The key: keep capital on the buy exchange shown in the hint. Don\'t spend it all on small trades.',
-    'Trade small spreads while you wait, but save reserves for the big opening.',
+    'You felt it \u2014 holding tokens while the price dropped. That\'s the trap.',
+    'Next up: a new type of opportunity. Some routes are blocked but show a countdown.',
+    'When the countdown hits zero, the route opens with a 12-25% spread. Big money.',
+    'The challenge: don\'t spend all your cash on small trades. Save reserves for the opening.',
+    'This level teaches the most important skill: knowing when NOT to trade.',
   ],
   5:[
-    'You learned that patience pays \u2014 waiting for big openings beats chasing small trades.',
-    'Next up: you start with leftover tokens already on exchanges.',
-    'These look like mistakes \u2014 but the scanner will show sell opportunities for them.',
-    'Hit "Sell" in the Inventory panel to cash out instantly. No buying needed.',
-    'But inventory drifts. Sell when you\'re up \u2014 don\'t wait for a bigger number that may never come.',
+    'You learned to wait. The biggest payoff came from patience, not speed.',
+    'Next up: you start with tokens already sitting on exchanges.',
+    'They look like leftovers from mistakes. But the scanner will show you can sell them.',
+    'Hit "Sell" in the Inventory panel \u2014 you don\'t need to buy first. Instant cash out.',
+    'The twist: those "mistakes" might be your most profitable trades.',
   ],
   6:[
-    'You turned old mistakes into positioned advantages.',
-    'Next up: everything combines. 4 exchanges, all strategies available.',
-    'Read the board: classify each spread as mirage / opening soon / tradeable.',
-    'Watch your exchange balances \u2014 red means you can\'t trade from there.',
-    'Don\'t spend all capital on small trades. Keep reserves for delayed unblocks.',
+    'You turned leftover tokens into free profit. Everything can be an opportunity.',
+    'Next up: the real thing. 4 exchanges, all strategies, everything at once.',
+    'You\'ll need to manage where your money is across all exchanges.',
+    'If one exchange runs dry (turns red), you lose access to trades on that route.',
+    'Think like a portfolio manager: balance quick gains with long-term positioning.',
   ],
   7:[
-    'You managed a full portfolio across multiple exchanges and strategies.',
-    'Final level: 40 turns. Around turn 30-35, a massive 46% ZRO spread appears.',
-    'If you have capital on KuCoin when it opens \u2014 one trade nets ~$20.',
-    'If you chased every small trade and depleted capital \u2014 you watch it expire.',
-    'The lesson: ordinary scanning creates conditions for extraordinary capture.',
+    'You managed the full picture. Quick trades, big openings, inventory \u2014 all together.',
+    'Final level. 40 turns. Everything has been building to this.',
+    'Around turn 30, a massive 46% spread appears on ZRO. One trade. ~$20 profit.',
+    'But only if you kept your capital ready. If you chased every small trade, you\'ll be broke.',
+    'This is the real lesson: the small trades were practice. The big one was the point.',
   ],
 };
 
@@ -792,25 +792,25 @@ function render(){
 function renderWelcome(app){
   var html='<div class="game-wrap"><div class="screen-center" style="padding:48px 16px">';
   html+='<div style="font-size:28px;font-weight:700;color:#F4F4F5;margin-bottom:4px;text-align:center">Arb Academy</div>';
-  html+='<div style="font-size:13px;color:#71717A;margin-bottom:32px;text-align:center">Learn crypto arbitrage by doing \u2014 not by reading.</div>';
+  html+='<div style="font-size:13px;color:#71717A;margin-bottom:32px;text-align:center">Learn crypto arbitrage by playing \u2014 not by reading.</div>';
 
   html+='<div style="width:100%;max-width:360px;display:flex;flex-direction:column;gap:16px;margin-bottom:32px">';
 
   // What is Arbitrage?
   html+='<div class="how-to"><div class="how-to-title">What is Arbitrage?</div>';
-  html+='<div style="font-size:13px;color:#A1A1AA;line-height:1.5">The same token can have different prices on different exchanges. Buy where it\'s cheap, sell where it\'s expensive \u2014 the difference is your profit. Sounds simple. It\'s not.</div>';
+  html+='<div style="font-size:13px;color:#A1A1AA;line-height:1.5">A token costs $1.00 on Exchange A and $1.05 on Exchange B. Buy on A, sell on B \u2014 pocket the $0.05 difference. That\'s arbitrage. The catch? Fees, blocked routes, and bad timing can turn that profit into a loss.</div>';
   html+='</div>';
 
   // What You'll Learn
-  html+='<div class="how-to"><div class="how-to-title">What You\'ll Learn</div>';
+  html+='<div class="how-to"><div class="how-to-title">7 Levels, 7 Lessons</div>';
   var lessons=[
-    ['L1','See the spread \u2014 how fees eat into profit'],
-    ['L2','Chain mirages \u2014 why 40% spreads are untradeable'],
-    ['L3','The stock-up trap \u2014 holding inventory is risk'],
-    ['L4','Patience pays \u2014 positioning capital for big openings'],
-    ['L5','Prepositioned discovery \u2014 turning mistakes into profit'],
-    ['L6','The ecology \u2014 managing multiple strategies at once'],
-    ['L7','Trophic lift \u2014 ordinary scanning, extraordinary capture'],
+    ['1','Make your first trade \u2014 and learn how fees eat your profit'],
+    ['2','Spot the traps \u2014 why 40% spreads are too good to be true'],
+    ['3','Learn why holding tokens is risky \u2014 prices move while you wait'],
+    ['4','Wait for blocked routes to open \u2014 big payoff if you\'re ready'],
+    ['5','Discover that your "mistakes" can become your best trades'],
+    ['6','Manage 4 exchanges and multiple strategies at once'],
+    ['7','The final test \u2014 one massive trade that only the patient can capture'],
   ];
   for(var i=0;i<lessons.length;i++){
     html+='<div style="display:flex;gap:8px;font-size:12px;line-height:1.5;margin-bottom:'+(i<lessons.length-1?'8':'0')+'px"><span style="color:var(--emerald);flex-shrink:0">'+lessons[i][0]+'</span><span style="color:#A1A1AA">'+esc(lessons[i][1])+'</span></div>';
@@ -820,10 +820,10 @@ function renderWelcome(app){
   // How it Works
   html+='<div class="how-to"><div class="how-to-title">How it Works</div>';
   html+='<div style="font-size:12px;color:#A1A1AA;line-height:1.6">';
-  html+='<div style="margin-bottom:6px">You start with virtual capital spread across exchanges.</div>';
-  html+='<div style="margin-bottom:6px">Each turn, the scanner shows price gaps. You choose: trade, wait, or position.</div>';
-  html+='<div style="margin-bottom:6px">Fees, slippage, and blocked routes are real. The game doesn\'t protect you from bad decisions.</div>';
-  html+='<div style="color:#D4D4D8;font-weight:500;padding-top:4px">It should feel like playing with real money.</div>';
+  html+='<div style="margin-bottom:6px">You get virtual capital spread across crypto exchanges.</div>';
+  html+='<div style="margin-bottom:6px">Each turn, the scanner shows price gaps. You decide: trade now, skip, or save your capital for later.</div>';
+  html+='<div style="margin-bottom:6px">Fees are real. Blocked routes are real. Bad decisions cost you money.</div>';
+  html+='<div style="color:#D4D4D8;font-weight:500;padding-top:4px">It should feel like trading with real money.</div>';
   html+='</div></div>';
 
   html+='</div>';
