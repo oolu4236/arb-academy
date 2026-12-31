@@ -21,6 +21,8 @@ body{min-height:100vh;display:flex;justify-content:center;padding:16px}
 
 /* Status Bar */
 .status-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;border-bottom:1px solid var(--border2);background:rgba(24,24,27,0.5);font-size:11px}
+.btn-back{background:none;border:none;color:var(--text3);cursor:pointer;font-size:11px;padding:4px 8px;border-radius:4px;font-family:inherit}
+.btn-back:hover{color:var(--text2);background:rgba(255,255,255,0.05)}
 .status-bar .mono{letter-spacing:0.03em}
 .status-left,.status-right{display:flex;align-items:center;gap:16px}
 
@@ -691,6 +693,11 @@ function renderToast(){
 
 // ─── Actions ────────────────────────────────────────────────────────────────
 
+function goHome(){
+  game=null;
+  render();
+}
+
 function startLevel(level){
   currentLevel=level;
   if(level>highestUnlocked)highestUnlocked=level;
@@ -921,7 +928,7 @@ function renderTerminal(app){
 function renderStatusBar(){
   var config=getConfig(game.level);
   var pc=game.pnl>0?'var(--emerald)':game.pnl<0?'var(--red)':'var(--text3)';
-  return '<div class="status-bar"><div class="status-left"><span class="mono" style="color:var(--text3)">LEVEL '+game.level+'</span><span class="mono" style="color:var(--text3)">TURN <span style="color:#D4D4D8">'+game.turn+'</span><span style="color:var(--text4)">/'+config.turnLimit+'</span></span></div><div class="status-right"><span class="mono" style="color:var(--text3)">P&amp;L: <span style="color:'+pc+'">'+(game.pnl>=0?'+':'')+'$'+game.pnl.toFixed(2)+'</span></span><span class="mono" style="color:var(--text3)">TARGET: <span style="color:var(--amber)">+$'+config.targetProfit+'</span></span></div></div>';
+  return '<div class="status-bar"><div class="status-left"><button class="btn-back" onclick="goHome()">&#9664; Menu</button><span class="mono" style="color:var(--text3)">LEVEL '+game.level+'</span><span class="mono" style="color:var(--text3)">TURN <span style="color:#D4D4D8">'+game.turn+'</span><span style="color:var(--text4)">/'+config.turnLimit+'</span></span></div><div class="status-right"><span class="mono" style="color:var(--text3)">P&amp;L: <span style="color:'+pc+'">'+(game.pnl>=0?'+':'')+'$'+game.pnl.toFixed(2)+'</span></span><span class="mono" style="color:var(--text3)">TARGET: <span style="color:var(--amber)">+$'+config.targetProfit+'</span></span></div></div>';
 }
 
 function renderGameplay(app){
