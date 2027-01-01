@@ -624,7 +624,7 @@ function loadProgress(){
     var u=localStorage.getItem('arb_academy_unlocked');
     if(u)highestUnlocked=Math.min(parseInt(u,10)||1,MAX_LEVEL);
     if(highestUnlocked<currentLevel)highestUnlocked=currentLevel;
-    if(localStorage.getItem('arb_game_welcomed'))showWelcome=false;
+    // Welcome always shows on load — removed localStorage gate
   }catch(e){}
 }
 
@@ -695,6 +695,7 @@ function renderToast(){
 
 function goHome(){
   game=null;
+  showWelcome=true;
   render();
 }
 
@@ -774,7 +775,11 @@ function goToIntro(){
 
 function dismissWelcome(){
   showWelcome=false;
-  try{localStorage.setItem('arb_game_welcomed','1')}catch(e){}
+  render();
+}
+function showWelcomeScreen(){
+  showWelcome=true;
+  game=null;
   render();
 }
 
@@ -828,7 +833,11 @@ function renderWelcome(app){
 
   html+='</div>';
 
-  html+='<button class="btn-start" onclick="dismissWelcome()">Begin</button>';
+  var btnLabel=currentLevel>1?'Continue — Level '+currentLevel:'Start Playing';
+  html+='<div style="display:flex;flex-direction:column;align-items:center;gap:12px">';
+  html+='<button class="btn-start" onclick="dismissWelcome()">'+btnLabel+'</button>';
+  if(currentLevel>1) html+='<button style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:12px" onclick="currentLevel=1;dismissWelcome()">Start from Level 1</button>';
+  html+='</div>';
   html+='</div></div>';
   app.innerHTML=html;
 }
@@ -865,7 +874,10 @@ function renderIntro(app){
   }
   html+='</div>';
 
+  html+='<div style="display:flex;flex-direction:column;align-items:center;gap:12px">';
   html+='<button class="btn-start" onclick="startLevel('+currentLevel+')">Start Scanning</button>';
+  html+='<button style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:12px" onclick="showWelcomeScreen()">What is this?</button>';
+  html+='</div>';
   html+='</div></div><div id="toast-container"></div>';
   app.innerHTML=html;
 }
